@@ -96,7 +96,8 @@ class OtherPathsLeanTest(unittest.TestCase):
         self.assertNotIn("read-only commands", sent_prompts[-1])
 
         ws = mock.MagicMock()
-        ws.load.return_value = {"notes": {"n1": {"anchor": "p1", "body": "?"}}}
+        ws.load.return_value = {"notes": {"n1": {"anchor": "p1", "body": "?"}},
+                                "blocks": [{"id": "p1", "en": "Original text."}]}
         with mock.patch.object(engines, "run", run), mock.patch.object(translate.prompts, "answer", lambda ws, note: "p"), \
                 mock.patch.object(translate, "add_discussion", lambda *a: None):
             translate.answer(ws, cfg, "n1", None)

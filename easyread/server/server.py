@@ -333,6 +333,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             with self.app.location.request("POST", self.path):
                 self._post()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            # A write may already be committed. Never send a second response on a closed socket.
+            self.close_connection = True
         except (ValueError, KeyError) as e:
             self._json(400, {"error": str(e)})
         except Exception as e:  # noqa: BLE001

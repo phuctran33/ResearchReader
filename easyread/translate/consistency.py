@@ -177,6 +177,11 @@ def check(ws, cfg: dict, pages: list[int], cancel, meter, journal, lock) -> int:
     by_key = {it["key"]: it for it in items}
     with lock:
         paper = ws.load("paper")
+        preferred = paper.get("preferred_terms") or {}
+        for term in asked:
+            chosen = preferred.get(" ".join(term.casefold().split()))
+            if chosen:
+                use[term] = chosen
         edited = edited_now()
         keep = [_clean(g.get("zh")) for g in paper.get("glossary") or [] if isinstance(g, dict)]
         changes, why = {}, {}
@@ -217,7 +222,8 @@ def check(ws, cfg: dict, pages: list[int], cancel, meter, journal, lock) -> int:
 
             def regloss(p):
                 for g in p.get("glossary") or []:
-                    if isinstance(g, dict) and str(g.get("en") or "").strip() in renamed:
+                    if (isinstance(g, dict) and str(g.get("en") or "").strip() in renamed
+                            and " ".join(g["en"].casefold().split()) not in (p.get("preferred_terms") or {})):
                         g["zh"] = renamed[str(g["en"]).strip()]
             ws.update("paper", regloss)
     page_of = {key: b.get("page") for b in paper.get("blocks") or [] for key, _, _ in _fields(b)}

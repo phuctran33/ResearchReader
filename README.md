@@ -4,9 +4,11 @@
 
 [English documentation](README.en.md)
 
+V1.1 ưu tiên ngữ cảnh của trang được hỏi. Ví dụ, nhập “Trang PDF 2 báo cáo kết quả nào?”. Khi dịch sang tiếng Việt, ứng dụng kiểm tra một số sai lệch công thức, mã, số và trích dẫn trước khi lưu. Nếu báo lỗi, hãy đối chiếu bản gốc rồi thử lại phạm vi nhỏ. Xem [báo cáo QA](docs/QA_REPORT.md), [benchmark](docs/BENCHMARK.md) và [giới hạn hiện tại](docs/KNOWN_ISSUES.md).
+
 ## Cài đặt trên Windows
 
-Mở `ResearchReader-Setup-1.0.0.exe` trong `dist/electron` sau khi build. Nếu dùng tính năng AI, cài [Codex CLI chính thức](https://learn.chatgpt.com/docs/developer-commands?surface=cli), đăng nhập bằng ChatGPT rồi kiểm tra trạng thái trong **Cài đặt → Mô hình**. Bản Codex CLI dùng tài khoản hiện có và không yêu cầu nhập API key trong ResearchReader.
+Mở `ResearchReader-Setup-1.1.0.exe` trong `dist/electron` sau khi build. Nếu dùng tính năng AI, cài [Codex CLI chính thức](https://learn.chatgpt.com/docs/developer-commands?surface=cli), đăng nhập bằng ChatGPT rồi kiểm tra trạng thái trong **Cài đặt → Mô hình**. Bản Codex CLI dùng tài khoản hiện có và không yêu cầu nhập API key trong ResearchReader.
 
 ```powershell
 codex --version

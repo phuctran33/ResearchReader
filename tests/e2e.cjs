@@ -1,5 +1,5 @@
 // 端到端测试：在临时文献库上跑一遍文献库页和阅读页的主要操作，确认都写进了文件。
-// 用法：node tests/e2e.cjs [论文目录（默认 library 里第一篇）]
+// 用法：node tests/e2e.cjs [论文目录（默认合成样本）]
 // 需要：项目 .venv、Node、playwright（找不到时读 PLAYWRIGHT 环境变量）、本机 Chrome 或 Edge。
 const path = require('path');
 const fs = require('fs');
@@ -13,17 +13,30 @@ const { chromium } = require(pw);
 const BROWSER = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 
 const LIB = fs.mkdtempSync(path.join(os.tmpdir(), 'easyread-e2e-'));
-const SRC = process.argv[2] || fs.readdirSync(path.join(ROOT, 'library')).map((d) => path.join(ROOT, 'library', d)).find((d) => fs.existsSync(path.join(d, 'paper.json')) && JSON.parse(fs.readFileSync(path.join(d, 'paper.json'), 'utf8')).blocks.length > 50);
-const PID = path.basename(SRC);
+const SRC = process.argv[2];
+const PID = SRC ? path.basename(SRC) : 'sample-paper';
 const ROOM = path.join(LIB, PID);
-const env = { ...process.env, PYTHONUTF8: '1', EASYREAD_LIBRARY: LIB };
+const env = { ...process.env, PYTHONUTF8: '1', EASYREAD_LIBRARY: LIB, RESEARCHREADER_HOME: LIB, EASYREAD_SYSTEM_LANG: 'zh-CN' };
+fs.writeFileSync(path.join(LIB, 'config.json'), JSON.stringify({engine: 'none', check_updates: false, auto_translate: false}));
+fs.writeFileSync(path.join(LIB, '.prefs.json'), JSON.stringify({ui: {language: 'zh'}}));
 const disk = (name = 'reader') => JSON.parse(fs.readFileSync(path.join(ROOM, name + '.json'), 'utf8'));
 const until = async (fn, ms = 3000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (fn()) return true; } catch (e) {} await new Promise((r) => setTimeout(r, 100)); } return false; };
 const ok = (cond, msg) => { if (!cond) throw new Error('FAIL: ' + msg); console.log('  ✓ ' + msg); };
 const cli = (...args) => execFileSync(PY, ['-m', 'easyread', ...args], { env, cwd: ROOT }).toString();
 
 (async () => {
-  fs.cpSync(SRC, ROOM, { recursive: true, filter: (s) => !/history|job\.json|\.lock/.test(s) });
+  if (!SRC) {
+    fs.mkdirSync(ROOM);
+    fs.writeFileSync(path.join(ROOM, 'source.pdf'), execFileSync(PY, ['-c',
+      'from scripts.smoke_backend import probe_pdf; import sys; sys.stdout.buffer.write(probe_pdf())'], { env, cwd: ROOT }));
+    const blocks = [{type: 'math', tex: 'x^2', page: 1, id: 'm1'}];
+    for (let i = 0; i < 60; i++) blocks.push({type: 'para', page: 1, id: 'p1-' + i,
+      en: 'Paragraph ' + i + ' about the standard error.',
+      zh: '第' + i + '段论文，有关误差条和标准误差。这里是对照段落和用于测试阅读功能的示例文本。我们可以在这里记录实验结果，将其与另一段的试验数据进行比较，或者选择一个句子并添加批注。'});
+    fs.writeFileSync(path.join(ROOM, 'paper.json'), JSON.stringify({schema: 2, blocks,
+      meta: {title_zh: '误差条', title_en: 'Error bars', page_count: 1, pdf: 'source.pdf', target: 'zh'},
+      translation: {done_pages: [1], gaps_checked: true}}));
+  } else fs.cpSync(SRC, ROOM, { recursive: true, filter: (s) => !/history|job\.json|\.lock/.test(s) });
   fs.writeFileSync(path.join(ROOM, 'reader.json'), JSON.stringify({ schema: 2, rev: 0, edits: {}, notes: {}, paper_note: {}, progress: {} }));
   fs.writeFileSync(path.join(ROOM, 'item.json'), JSON.stringify({ added: new Date().toISOString(), tags: [], status: 'unread' }));
   const srv = spawn(PY, ['-m', 'easyread', 'serve', '--port', '0'], { env, cwd: ROOT });
@@ -54,9 +67,9 @@ const cli = (...args) => execFileSync(PY, ['-m', 'easyread', ...args], { env, cw
     await page.fill('#q', '');
     await page.waitForTimeout(250);
     await page.click('.row');
-    await page.waitForSelector('#catInput');
-    await page.fill('#catInput', '统计方法');
-    await page.press('#catInput', 'Enter');
+    await page.click('[data-d="newcat"]');
+    await page.fill('#folderNameInput', '统计方法');
+    await page.press('#folderNameInput', 'Enter');
     await page.waitForFunction(() => document.querySelector('.side [data-cat]'));
     ok(await until(() => disk('item').tags.includes('统计方法')), '新建分类并放进论文，写入 item.json');
     await page.click('.side .srow[data-cat="统计方法"]', { button: 'right' });
@@ -91,7 +104,7 @@ const cli = (...args) => execFileSync(PY, ['-m', 'easyread', ...args], { env, cw
     await page.keyboard.press('Equal');
     ok(await page.evaluate(() => PR.prefs.fs) === fs0 + 2, '按两下 = 字号 +2');
     await page.click('[data-act="settings"]');
-    await page.$eval('#settings [data-r="fs"]', (r) => { r.value = 22; r.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.$eval('#settings [data-r="fs"]', (r) => { r.value = 22; for (const event of ['input', 'change']) r.dispatchEvent(new Event(event, { bubbles: true })); });
     ok(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--fs').trim()) === '22px', '滑杆直接拖到 22px');
     await shot('settings');
     await page.keyboard.press('Digit0');
@@ -129,7 +142,7 @@ const cli = (...args) => execFileSync(PY, ['-m', 'easyread', ...args], { env, cw
     await page.click('#selbar button[data-color="green"]');
     await saved();
     ok(Object.values(disk().notes).some((n) => n.kind === 'highlight' && n.color === 'green' && n.quote === q1), '绿色划线写入 reader.json');
-    ok(await page.$('#b-' + paras[0] + ' mark.hl.c-green'), '划线显示为绿色');
+    ok(await page.waitForSelector('#b-' + paras[0] + ' mark.hl.c-green', {timeout: 4000}), '划线显示为绿色');
     await page.evaluate((id) => document.getElementById('b-' + id).scrollIntoView({ block: 'center' }), paras[1]);
     await selectIn(paras[1], 6);
     await page.waitForSelector('#selbar.open');
@@ -168,6 +181,7 @@ const cli = (...args) => execFileSync(PY, ['-m', 'easyread', ...args], { env, cw
     await page.waitForSelector('#notespanel .card');
     ok(await page.$$eval('#notespanel .card', (c) => c.length) >= 4, '笔记面板按原文顺序列出批注');
     await page.click('[data-np="paper"]');
+    await page.click('[data-note-mode="source"]');
     await page.fill('#paperNote', '核心观点：评测是实验，要报误差条。');
     await page.waitForTimeout(900);
     await saved();
@@ -206,7 +220,10 @@ const cli = (...args) => execFileSync(PY, ['-m', 'easyread', ...args], { env, cw
     process.exitCode = 1;
   } finally {
     await browser.close();
-    srv.kill();
+    const { token } = await (await fetch(url + '/api/library')).json();
+    await fetch(url + '/api/shutdown', { method: 'POST', body: '{}',
+      headers: { 'Content-Type': 'application/json', 'X-Token': token } });
+    if (srv.exitCode === null) await new Promise(resolve => srv.once('exit', resolve));
     fs.rmSync(LIB, { recursive: true, force: true });
   }
 })();

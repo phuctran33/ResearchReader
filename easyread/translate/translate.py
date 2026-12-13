@@ -23,7 +23,7 @@ from ..library.paperdata import add_discussion, fill_zh, merge_blocks, set_block
 from ..library.store import Workspace
 from .page_scope import references_page, scope_pages
 from .translator_checks import journal, save_checks as _save_checks
-from . import batch_repair, instructions, figure_images, footnotes, sentence_repair
+from . import batch_repair, fidelity, instructions, figure_images, footnotes, sentence_repair
 
 _merge_lock = threading.Lock()  # 并发翻译时，并入 paper.json 和重算原页定位一次只做一个
 
@@ -65,6 +65,14 @@ def _normalize(data: dict, pages: list[int], taken: set[str]) -> dict:
     """补页码、去掉和已有块撞车的 id、丢掉明显无效的块。"""
     if isinstance(data, list):
         data = {"blocks": data}
+    if not isinstance(data, dict) or not isinstance(data.get("blocks", []), list):
+        raise engines.EngineError(tr("模型没有译出任何内容"))
+    # A model may supply content only. Progress, paths and import settings belong to the host.
+    meta = data.get("meta") if 1 in pages else None
+    data = {k: data[k] for k in ("blocks", "glossary", "references", "checks") if isinstance(data.get(k), list)}
+    if isinstance(meta, dict):
+        fields = ("title_en", "title_zh", "short_zh", "authors", "affiliation", "date", "venue")
+        data["meta"] = {k: meta[k] for k in fields if isinstance(meta.get(k), str)}
     blocks = []
     for b in data.get("blocks") or []:
         if not isinstance(b, dict) or not b.get("type"):
@@ -75,6 +83,9 @@ def _normalize(data: dict, pages: list[int], taken: set[str]) -> dict:
             b["page"] = int(b["page"])
         except (TypeError, ValueError):
             b["page"] = pages[0]
+        if b["page"] not in pages:
+            raise engines.EngineError(tr("模型输出的页码超出当前批次"))
+        b.pop("_after", None)
         bid = re.sub(r"[^A-Za-z0-9_\-]", "-", str(b.get("id") or f"p{b['page']}-{len(blocks) + 1}"))
         base, k = bid, 2
         while bid in taken:
@@ -82,9 +93,12 @@ def _normalize(data: dict, pages: list[int], taken: set[str]) -> dict:
             k += 1
         taken.add(bid)
         b["id"] = bid
+        if b["type"] in ("para", "list"):
+            b.pop("box", None)  # Match the extracted glyphs instead of a model-supplied location.
         if b["type"] == "figure":
             b.pop("translated_image", None)  # Only the image editor may publish an image result.
-            b.setdefault("src", "")
+            b.pop("abox", None)
+            b["src"] = ""  # Only locally cropped figures may set a file path.
             normalize_figure(b)  # 截图要等合并锁里 id 最终去重之后，见 prepare_figures
         blocks.append(b)
     data["blocks"] = blocks
@@ -144,12 +158,18 @@ def _fill_batch(ws: Workspace, cfg: dict, batch: list[int], cancel, say, meter=N
             data = batch_repair.repair(data, "zh", problems,
                 lambda p: engines.run(cfg, instructions.apply(p, cfg), ws.root, None, cancel, meter),
                 lambda d: _fill_problems(d["zh"], items))
+        except engines.ProviderBlocked:
+            raise
         except engines.EngineError as e:
             journal(ws, tr("第 {pages} 页修正失败，保留原译：{err}", pages=batch, err=e))
     instructions.filter_figure_text(data, cfg)
     with merge_lock(meter, _merge_lock):
+        if cancel and cancel.is_set():
+            raise engines.Cancelled()
         _unify_terms(ws, data, batch, {k: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False) for k, v in items.items()})
         with stage(meter, "save"):
+            if langs.of_paper(ws.load("paper").get("meta"), cfg) == "vi":
+                fidelity.fill(items, data["zh"])
             missing = fill_zh(ws, data, [n for n in batch if n not in empty], set(items), sentences.unmark_fill(data["zh"], ends))
         _save_checks(ws, data.get("checks"), batch)
         if not missing:
@@ -181,6 +201,9 @@ def _one_batch(ws: Workspace, cfg: dict, batch: list[int], total_pages: int, can
     try:
         data = engines.parse_json(text)
     except engines.EngineError:
+        if cfg.get("engine") == "codex":
+            # A malformed message can include paper content. Do not copy it into diagnostics.
+            raise engines.EngineError(tr("模型没有译出任何内容")) from None
         failed = ws.root / "extract"
         failed.mkdir(parents=True, exist_ok=True)
         (failed / f"failed-{batch[0]:03d}-{uuid.uuid4().hex}.txt").write_text(text, encoding="utf-8")
@@ -206,9 +229,13 @@ def _one_batch(ws: Workspace, cfg: dict, batch: list[int], total_pages: int, can
             data = batch_repair.repair(data, "blocks", problems,
                 lambda p: engines.run(cfg, p if read else instructions.apply(p, cfg), ws.root, None, cancel, meter),
                 validate, normalize=lambda result: _normalize(result, batch, _taken(ws, batch)))
+        except engines.ProviderBlocked:
+            raise
         except engines.EngineError as e:
             journal(ws, tr("第 {pages} 页修正失败，保留原译：{err}", pages=batch, err=e))
     with merge_lock(meter, _merge_lock):
+        if cancel and cancel.is_set():
+            raise engines.Cancelled()
         # 整页都是参考文献时只有 references，没有新块，也算译完；整批都是跨页续文、已经并进上一段时也不用重复输出
         if not data["blocks"] and not data.get("references") and not continuation.covered(ws, batch, read):
             if wait:
@@ -220,8 +247,19 @@ def _one_batch(ws: Workspace, cfg: dict, batch: list[int], total_pages: int, can
         if not read:
             instructions.filter_figure_text(data, cfg)
         with stage(meter, "crop"):
+            existing = {(b.get("page"), b.get("id")): b for b in ws.load("paper").get("blocks", [])
+                        if b.get("type") == "figure" and b.get("src")}
+            for block in data["blocks"]:
+                if block["type"] == "figure" and not block.get("box"):
+                    previous = existing.get((block["page"], block["id"]))
+                    if previous and previous.get("num") == block.get("num"):
+                        block["src"] = previous["src"]
+                        if previous.get("abox"):
+                            block["abox"] = previous["abox"]
             prepare_figures(ws.root, data["blocks"], total_pages)
         _unify_terms(ws, data, batch)
+        if not read and langs.of_paper(ws.load("paper").get("meta"), cfg) == "vi":
+            fidelity.blocks(data["blocks"])
         drop = _one_references(ws, data, batch)
         with stage(meter, "save"):
             merge_blocks(ws, data, done=keep, replace_pages=keep, en_only=read, drop_ids=drop, check_boundaries=True)
@@ -317,9 +355,12 @@ def translate_pages(ws: Workspace, cfg: dict, pages: list[int], cancel, report, 
     bad = netcheck.problem(cfg)
     if bad:
         raise engines.EngineError(bad)
+    if paper.get("meta", {}).get("target"):
+        cfg["target"] = langs.of_paper(paper["meta"], cfg)
     if not read and not paper.get("meta", {}).get("target"):  # 第一次翻译时记下译文语言，之后改设置不影响这篇
         old_zh = any(b.get("zh") or b.get("caption_zh") for b in paper.get("blocks", []))  # 1.3 以前译的都是中文
         target = "zh" if old_zh else langs.of_paper(paper.get("meta"), cfg)
+        cfg["target"] = target
         ws.update("paper", lambda p: p.setdefault("meta", {}).setdefault("target", target))
     journal(ws, (tr("只读原文（不翻译）") if read else "") + tr("开始：{pages} 页，{batches} 批，引擎 {engine}，并发 {workers}", pages=len(pages), batches=len(batches), engine=engines.engine_name(cfg.get("engine")), workers=workers))
 
@@ -415,7 +456,7 @@ def translate_pages(ws: Workspace, cfg: dict, pages: list[int], cancel, report, 
                 log.warning("翻译失败 %s %s: %s", ws.id, todo, err[:300])
                 if cancel.is_set():
                     raise engines.Cancelled()
-                if netcheck.cannot_continue(err):
+                if isinstance(e, engines.ProviderBlocked) or netcheck.cannot_continue(err):
                     state["quota"] = err[:300]
                     journal(ws, tr("额度用完或连不上，停止翻译剩下的页"))
                     break
@@ -484,4 +525,12 @@ def retranslate(ws: Workspace, cfg: dict, key: str, hint: str, cancel) -> None:
     if not zh:
         raise engines.EngineError(tr("模型没有给出新译文"))
     zh, sents = sentences.zh_sents(*en_ends, zh) if en_ends else (sentences.strip(zh), None)
+    if cancel and cancel.is_set():
+        raise engines.Cancelled()
+    if cfg["target"] == "vi":
+        bid, _, field = key.partition("#")
+        block = next(b for b in ws.load("paper")["blocks"] if b.get("id") == bid)
+        source = (block["items"][int(field)].get("en") if field.isdigit()
+                  else block.get(field + "_en" if field else "en"))
+        fidelity.check(key, source, zh)
     set_block_text(ws, key, zh, sents)

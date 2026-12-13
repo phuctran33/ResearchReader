@@ -16,7 +16,8 @@ def page_of(prompt: str) -> int:
 
 
 def run_pages(ws, cfg, pages, engine, cancel=None, plan=None):
-    patches = [mock.patch.object(engines, "run", engine), mock.patch.object(translate.pdfwork, "locate", lambda r: None),
+    patches = [mock.patch.object(translate.netcheck, "problem", return_value=None),
+               mock.patch.object(engines, "run", engine), mock.patch.object(translate.pdfwork, "locate", lambda r: None),
                mock.patch.object(translate, "tex_problems", lambda t: [])]
     if plan:
         patches.append(mock.patch.object(translate.segments, "plan", plan))

@@ -5,7 +5,7 @@
 - 上下文：论文标题、摘要、读者指着的段落和前后几段、读者引用的几处原文、术语表。
   读者的标记（按颜色分好的划线、笔记、问题）只在问题提到“标红的”“划线”“笔记”时才带上，
   提到具体颜色就只带那种颜色，所以可以问“我标红的那些公式之间有什么联系”。
-  所有回答方式都附带已整理正文（超长论文按段节选）；Claude Code / Codex 还可读取本地文件。
+  所有回答方式都附带已整理正文（超长论文按段节选）；Claude Code 还可读取本地文件。
 """
 from __future__ import annotations
 
@@ -62,6 +62,8 @@ def _context(ws: Workspace, anchor: str | None, quote: str, refs: list[dict] | N
             lines.append("附近的段落：\n" + "\n\n".join(f"[{b['id']}] {_block_text(b)[:1200]}" for b in near))  # i18n-ok
         focus = blocks[idx]
         source, translation = _source_text(focus), _block_text(focus)
+        if focus.get("page"):
+            lines.append(f"PDF page {focus['page']}")
         lines.append(f"读者指着的段落 [{focus['id']}]：\n" + source)  # i18n-ok
         if translation and translation != source:
             lines.append("译文：" + translation)  # i18n-ok
@@ -82,30 +84,50 @@ def _context(ws: Workspace, anchor: str | None, quote: str, refs: list[dict] | N
     return "\n\n".join(lines)
 
 
-def _paper_context(ws: Workspace) -> str:
+def _paper_context(ws: Workspace, question: str = "") -> str:
     """跨段或全文问题也能读到后面的结果；明确标出未提供的内容。"""
     paper = ws.load("paper")
     blocks = paper.get("blocks", [])
-    parts = []
+    requested = {int(n) for n in re.findall(r"(?:\b(?:trang|page|p\.)\s*(?:pdf\s*)?|第\s*)([0-9]{1,5})\b", question, re.I)}
+    parts, focus = [], []
     represented = set()
     for b in blocks:
         text = _source_text(b)
         if text:
             page = f"第 {b['page']} 页" if b.get("page") else ""  # i18n-ok
-            parts.append(f"[{b.get('id', '')}] {page}\n{text}")
+            dest = focus if b.get("page") in requested else parts
+            dest.append(f"[{b.get('id', '')}] {page}\n{text}")
             represented.add(b.get("page"))
     raw_pages = [p["n"] for p in paper.get("meta", {}).get("pages", [])
                  if type(p.get("n")) is int and p["n"] not in represented]
-    limit = max(100, min(3200, PAPER_BUDGET // max(1, len(raw_pages))))
+    # Reserve space for explicitly named pages. Keep a smaller sample from the
+    # other pages for comparisons and make all omissions visible to the model.
+    targeted = bool(focus or requested.intersection(raw_pages))
+    limit = max(100, min(3200, (PAPER_BUDGET // (3 if targeted else 1)) // max(1, len(raw_pages))))
+    truncated = False
     for page in raw_pages:
         path = ws.root / "extract" / f"page-{page:03d}.txt"
         try:
             with path.open(encoding="utf-8", errors="replace") as source:
-                excerpt = source.read(limit).strip()
+                size = 12000 if page in requested else limit
+                excerpt = source.read(size + 1)
+                truncated |= len(excerpt) > size
+                excerpt = excerpt[:size].strip()
         except OSError:
             continue
         if excerpt:
-            parts.append(f"[PDF page {page} · extracted text]\n{excerpt}")
+            dest = focus if page in requested else parts
+            dest.append(f"[PDF page {page} · extracted text]\n{excerpt}")
+    if focus:
+        prioritized = "\n\n".join(focus)
+        allowance = PAPER_BUDGET * 2 // 3
+        if len(prioritized) > allowance:
+            prioritized = prioritized[:allowance]
+            truncated = True
+        rest = "\n\n".join(parts)
+        budget = PAPER_BUDGET - len(prioritized) - 2
+        truncated |= len(rest) > budget
+        parts = [prioritized, rest[:budget]] if rest else [prioritized]
     if not parts:
         return "论文正文尚未提供；只能依据摘要、引用和当前段落回答。"  # i18n-ok
     complete = sum(map(len, parts)) + 2 * (len(parts) - 1) <= PAPER_BUDGET
@@ -121,7 +143,7 @@ def _paper_context(ws: Workspace) -> str:
                 part = (part[:head] + marker + (part[-tail:] if tail else "")) if room else part[:limit]
             clipped.append(part)
         parts = clipped
-    label = "当前已导入的正文" if complete else "正文节选（长文超出上下文预算，各段只保留部分内容）"  # i18n-ok
+    label = "当前已导入的正文" if complete and not truncated else "正文节选（长文超出上下文预算，各段只保留部分内容）"  # i18n-ok
     total = paper.get("meta", {}).get("page_count")
     done = paper.get("translation", {}).get("done_pages")
     if total and done is not None and len(set(done)) < total:
@@ -214,7 +236,7 @@ def prompt(ws: Workspace, messages: list[dict], anchor: str | None, quote: str, 
     want, colors = wants_marks(ask)
     marks = _marks(ws, colors) if want else _marks_summary(ws)
     focused = context_scope == "selection" and (anchor or refs)
-    whole = "本轮参考引用段落及相邻内容。其余正文未附入。只依据已提供或已核对的材料回答。" if focused else _paper_context(ws)  # i18n-ok
+    whole = "本轮参考引用段落及相邻内容。其余正文未附入。只依据已提供或已核对的材料回答。" if focused else _paper_context(ws, ask)  # i18n-ok
     return ("你在陪读者读一篇学术论文，回答他边读边冒出来的问题。\n" + style  # i18n-ok
             + "区分“论文里写了什么”和“你的补充解释”，论文里没有的内容不要说成是论文说的。"  # i18n-ok
             "当前段落和选中文字只是提问的重点，不限制可参考的论文范围；跨章节问题应结合已提供的正文，依据不足时明确说明。"  # i18n-ok

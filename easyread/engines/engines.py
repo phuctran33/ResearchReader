@@ -29,6 +29,10 @@ class EngineError(RuntimeError):
     pass
 
 
+class ProviderBlocked(EngineError):
+    """Credentials, quota or required safety controls need attention before retry."""
+
+
 class OutputLimitReached(EngineError):
     """The provider explicitly reported an output token limit."""
 
@@ -56,7 +60,7 @@ def run(cfg: dict, prompt: str, cwd: Path, images: list[Path] | None = None, can
     try:
         with stage(meter, "model"):
             return _run(cfg, prompt, cwd, images, cancel, meter)
-    except OutputLimitReached:
+    except (OutputLimitReached, ProviderBlocked):
         raise
     except EngineError as e:
         raise EngineError(netcheck.explain(cfg, str(e))) from None
@@ -175,7 +179,7 @@ def run_claude(c: dict, prompt: str, cwd: Path, cancel=None, meter=None) -> str:
 def run_codex(c: dict, prompt: str, cwd: Path, images: list[Path], cancel=None, meter=None) -> str:
     exe = codex_path(c)
     if not exe:
-        raise EngineError(tr("找不到 Codex 命令：{cmd}（先装好并登录 Codex CLI）", cmd=c.get("command") or "codex"))
+        raise ProviderBlocked(tr("找不到 Codex 命令：{cmd}（先装好并登录 Codex CLI）", cmd="codex"))
     return codex_cli.run(exe, c, prompt, images, cancel, meter)
 
 

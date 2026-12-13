@@ -110,7 +110,7 @@ def rules(target: str = "zh") -> str:
             f"\n- 译文语言是{name}：zh、caption_zh、image_zh、title_zh 这些字段名是历史叫法，里面一律写{name}，不要写中文。"
             + (_EN if target == "en" else "")
             + ("\n- Giữ nguyên toàn bộ mã nguồn và mã giả, kể cả chú thích nằm trong khối mã. "
-               "Nếu nguồn mờ, ghi [không rõ, xem trang N]." if target == "vi" else ""))
+               "Giữ nguyên cách viết số, dấu %, chỉ mục trích dẫn và từng biểu thức TeX giữa hai bản. Nếu nguồn mờ, ghi [không rõ, xem trang N]." if target == "vi" else ""))
 
 
 def schema(target: str = "zh") -> str:
@@ -291,7 +291,7 @@ def answer(ws: Workspace, note: dict) -> str:
             f"上下文（译文；还没译的段落是英文原文）：\n{ctx}\n\n这段英文原文：{focus.get('en', '')}\n\n"
             + (f"读者选中的{'英文原文' if note.get('side') == 'en' else '原话'}：「{note.get('quote')}」\n" if note.get("quote") else "")
             + f"读者的问题：{note.get('body', '')}\n\n"
-            "需要时可以用 Read 读当前目录的 paper.json 看全文。请直接回答：用" + langs.reply_lang(paper.get("meta")) + "，具体、讲清楚，能举例就举例，"
+            "仅依据所给的论文片段回答。请直接回答：用" + langs.reply_lang(paper.get("meta")) + "，具体、讲清楚，能举例就举例，"
             "区分“论文里写了什么”和“你的补充解释”。行内公式用 $TeX$，段落之间空一行。只输出回答正文，不要客套。")
 
 

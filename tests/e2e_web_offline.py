@@ -13,6 +13,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+from tests.helpers.web_server import stop_server
 from easyread.library.library import Library
 from easyread.library.store import write_json_atomic
 from easyread.weblog import snapshot
@@ -31,6 +32,7 @@ def run():
         write_json_atomic(home / 'config.json', {'engine': 'none', 'check_updates': False})
         write_json_atomic(home / 'prefs.json', {'ui': {'language': 'zh'}})
         env = {**os.environ, 'EASYREAD_HOME': str(home), 'EASYREAD_LIBRARY': str(library.root), 'EASYREAD_SYSTEM_LANG': 'zh-CN'}
+        url = None
         server = subprocess.Popen([sys.executable, '-m', 'easyread', 'serve', '--port', '0'], cwd=ROOT,
                                   env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
         try:
@@ -72,8 +74,7 @@ def run():
                     context.close()
 
                 # Close the live backend before reopening in fresh offline contexts.
-                server.terminate()
-                server.wait(timeout=10)
+                stop_server(server, url)
                 for case, note in notes.items():
                     context = browser.new_context(offline=True, viewport={'width': 1440, 'height': 1000})
                     page = context.new_page()
@@ -83,7 +84,7 @@ def run():
                     page.on('response', lambda response: succeeded.append(response.url) if response.url.startswith(('http://', 'https://')) else None)
                     page.goto((output / f'{case}.html').as_uri())
                     page.wait_for_function('!!PR.webContentWindow?.()')
-                    expect(page).to_have_title('Offline article ' + case + ' · EasyRead')
+                    expect(page).to_have_title('Offline article ' + case + ' · ResearchReader')
                     frame = page.frame_locator('#webSnapshot')
                     expect(frame.locator('#target [data-easyread-side="en"]')).to_have_text(QUOTE)
                     expect(frame.locator('article > p').last.locator('[data-easyread-side="en"]')).to_have_text('The final paragraph remains readable too.')
@@ -122,9 +123,7 @@ def run():
                                   'note_card_navigation': True, 'reload': True, 'successful_network_responses': 0,
                                   'browser_errors': errors, 'evidence': str(output)}, ensure_ascii=False))
         finally:
-            server.terminate()
-            server.wait(timeout=10)
-            server.stdout.close()
+            stop_server(server, url)
 
 
 if __name__ == '__main__':

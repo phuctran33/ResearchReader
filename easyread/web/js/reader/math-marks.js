@@ -21,11 +21,11 @@
     const fragments = [...math.querySelectorAll("mark.hl")];
     fragments.forEach(mark => mark.classList.remove("math-fragment"));
     const lines = [];
-    for (const base of math.querySelectorAll(":scope > .base")) {
+    for (const base of math.querySelectorAll(":scope > :is(.katex-base, .base)")) {
       const bounds = base.getBoundingClientRect();
       if (!bounds.width || !bounds.height || !base.offsetWidth || !base.offsetHeight) continue;
       const scaleX = bounds.width / base.offsetWidth, scaleY = bounds.height / base.offsetHeight;
-      const strut = base.querySelector(":scope > .strut");
+      const strut = base.querySelector(":scope > :is(.katex-strut, .strut)");
       const baseline = strut ? strut.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(strut).verticalAlign) || 0) * scaleY : bounds.bottom;
       let line = lines.find(item => Math.abs(item.baseline - baseline) < 2 * scaleY);
       if (!line) lines.push(line = { baseline, top: Infinity, bottom: -Infinity, groups: new Map() });
@@ -86,7 +86,7 @@
     }
     for (const math of scope.querySelectorAll(".katex-html")) {
       if (!math.querySelector("mark.hl:not(.math-band)")) continue;
-      for (const base of math.querySelectorAll(":scope > .base")) {
+      for (const base of math.querySelectorAll(":scope > :is(.katex-base, .base)")) {
         if (!watched.has(base)) { watched.add(base); observer.observe(base); }
       }
       draw(math);

@@ -57,7 +57,7 @@ def _probe(exe: str, args: list[str], cwd: Path, env: dict) -> subprocess.Comple
 
 @lru_cache(maxsize=16)
 def _capabilities(exe: str, mtime: int) -> tuple[str, ...]:
-    from .engines import EngineError
+    from .engines import ProviderBlocked
     with tempfile.TemporaryDirectory(prefix="researchreader-check-") as folder:
         cwd = Path(folder)
         env = {**_environment(), "CODEX_HOME": str(cwd)}
@@ -65,12 +65,12 @@ def _capabilities(exe: str, mtime: int) -> tuple[str, ...]:
             info = _probe(exe, ["exec", "--help"], cwd, env)
             features = _probe(exe, ["features", "list"], cwd, env)
         except (OSError, subprocess.SubprocessError):
-            raise EngineError(tr("无法验证 Codex CLI 的安全选项，请安装当前官方版本")) from None
+            raise ProviderBlocked(tr("无法验证 Codex CLI 的安全选项，请安装当前官方版本")) from None
     advertised = dict(re.findall(r"(?m)^([a-z][a-z0-9_]+)\s+(.+?)\s+(?:true|false)\s*$", features.stdout))
-    supported = {key for key, state in advertised.items() if state != "removed"}
+    supported = {key for key, state in advertised.items() if state.strip() != "removed"}
     flags = ("--ignore-user-config", "--ignore-rules", "--strict-config", "--ephemeral", "--sandbox", "--disable", "--json")
-    if info.returncode or features.returncode or not all(flag in info.stdout for flag in flags) or not _REQUIRED <= supported:
-        raise EngineError(tr("无法验证 Codex CLI 的安全选项，请安装当前官方版本"))
+    if info.returncode or features.returncode or not set(flags) <= set(re.findall(r"--[\w-]+", info.stdout)) or not _REQUIRED <= supported:
+        raise ProviderBlocked(tr("无法验证 Codex CLI 的安全选项，请安装当前官方版本"))
     return tuple(sorted(supported & (_REQUIRED | _OPTIONAL)))
 
 
@@ -90,7 +90,7 @@ def login_status(options: dict) -> dict:
 
 def run(exe: str, options: dict, prompt: str, images, cancel, meter) -> str:
     from . import usage
-    from .engines import Cancelled, EngineError, _json_lines
+    from .engines import Cancelled, EngineError, ProviderBlocked, _json_lines
 
     if cancel and cancel.is_set():
         raise Cancelled()
@@ -107,7 +107,7 @@ def run(exe: str, options: dict, prompt: str, images, cancel, meter) -> str:
             if options.get("model"):
                 model = options["model"]
                 if not isinstance(model, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", model):
-                    raise EngineError(tr("Codex 模型 ID 无效"))
+                    raise ProviderBlocked(tr("Codex 模型 ID 无效"))
                 args += ["--model", model]
             for name, key in (("reasoning_effort", "model_reasoning_effort"), ("service_tier", "service_tier")):
                 if options.get(name):
@@ -117,32 +117,45 @@ def run(exe: str, options: dict, prompt: str, images, cancel, meter) -> str:
                 shutil.copyfile(image, attachment)
                 args += ["-i", str(attachment)]
             timeout = max(1, int(options.get("timeout") or 1200))
+            if cancel and cancel.is_set():
+                raise Cancelled()
             with subprocess.Popen([*args, "-"], cwd=root, env=_environment(), stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=_NO_WINDOW) as proc:
                 out, err = _communicate(proc, (_GUARD + prompt).encode("utf-8"), timeout, cancel)
                 status = proc.returncode
     except OSError:
-        raise EngineError(tr("无法启动 Codex CLI 或读取选定的附件")) from None
+        raise ProviderBlocked(tr("无法启动 Codex CLI 或读取选定的附件")) from None
 
     events = _json_lines(out.decode("utf-8", errors="replace"))
-    answers = []
+    answer = None
+    completed = failed = False
     errors = [err.decode("utf-8", errors="replace")]
     for event in events:
-        if event.get("type") == "turn.completed" and meter is not None:
-            meter.add(**usage.from_codex(event))
-        if event.get("type") in ("error", "turn.failed"):
+        kind = event.get("type")
+        if kind == "turn.completed":
+            completed = True
+            if meter is not None:
+                try:
+                    meter.add(**usage.from_codex(event))
+                except (AttributeError, ValueError, TypeError, OverflowError):
+                    pass  # Optional usage must never expose malformed CLI data.
+        elif kind in ("error", "turn.failed"):
+            failed = True
             errors.append(str(event.get("message") or event.get("error") or ""))
-        if event.get("type") == "item.completed" and (event.get("item") or {}).get("type") == "agent_message":
-            answers.append(event["item"].get("text", ""))
-    if status == 0 and answers and answers[-1].strip() and not any(e.get("type") == "turn.failed" for e in events):
-        return answers[-1].strip()
+        elif kind == "item.completed":
+            item = event.get("item")
+            if isinstance(item, dict) and item.get("type") == "agent_message":
+                answer = item.get("text")
+                completed = False
+    if status == 0 and completed and not failed and isinstance(answer, str) and answer.strip():
+        return answer.strip()
     reason = " ".join(errors).lower()
     if any(word in reason for word in ("authentication", "not logged in", "401 unauthorized", "codex login")):
-        raise EngineError(tr("请先运行 codex login 并使用 ChatGPT 登录"))
+        raise ProviderBlocked(tr("请先运行 codex login 并使用 ChatGPT 登录"))
     if any(word in reason for word in ("unknown option", "unexpected argument", "loading config", "requirements", "sandbox")):
-        raise EngineError(tr("无法验证 Codex CLI 的安全选项，请安装当前官方版本"))
+        raise ProviderBlocked(tr("无法验证 Codex CLI 的安全选项，请安装当前官方版本"))
     if any(word in reason for word in ("rate limit", "usage limit", "429 too many")):
-        raise EngineError(tr("Codex 用量已达上限，请稍后重试"))
+        raise ProviderBlocked(tr("Codex 用量已达上限，请稍后重试"))
     raise EngineError(tr("Codex 没有完成请求，请检查网络、登录和模型设置"))
 
 

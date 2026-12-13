@@ -12,7 +12,7 @@ import re
 from ..library.glossary import valid_entries
 from . import codeblocks
 
-_PROTECTED = re.compile(r"(\$\$[\s\S]*?\$\$|(?<!\\)\$(?:\\.|[^$\\\r\n])+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|(?<=\]\()[^)\r\n]+(?=\)))")
+_PROTECTED = re.compile(r"(\$\$[\s\S]*?\$\$|(?<!\\)\$(?:\\.|[^$\\\r\n])+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|https?://[^\s)]+|(?<=\]\()[^)\r\n]+(?=\)))")
 _CJK = re.compile(r"[぀-ヿ㐀-鿿가-힯]")  # i18n-ok
 
 
@@ -121,6 +121,20 @@ def unify(glossary: list[dict], data: dict, en_of: dict | None = None) -> list[t
             return _swap(value, ok) if ok else value
         return value
 
+    def fix_text(obj, swaps):
+        before = obj.get("zh")
+        if not isinstance(before, str):
+            return
+        after = fix(before, swaps, str(obj.get("en") or ""))
+        if before != after and "sents" in obj:
+            from .consistency import resent
+            moved = resent(obj, before, after)
+            if moved:
+                obj["sents"] = moved
+            else:
+                obj.pop("sents", None)
+        obj["zh"] = after
+
     def cells(value, swaps):
         """表格单元格对不上英文：只换整格就是这个说法的（表头里的“误差棒”）。"""
         if isinstance(value, list):
@@ -136,12 +150,13 @@ def unify(glossary: list[dict], data: dict, en_of: dict | None = None) -> list[t
         if not swaps:
             continue
         # 每个字段按自己的英文数次数：段落看 en，题注看 caption_en，列表项看各自的 en
-        for f, src in (("zh", "en"), ("caption_zh", "caption_en"), ("image_zh", "image_en")):
+        fix_text(b, swaps)
+        for f, src in (("caption_zh", "caption_en"), ("image_zh", "image_en")):
             if isinstance(b.get(f), str):
                 b[f] = fix(b[f], swaps, str(b.get(src) or ""))
         for it in b.get("items") or []:
             if isinstance(it, dict) and isinstance(it.get("zh"), str):
-                it["zh"] = fix(it["zh"], swaps, str(it.get("en") or ""))
+                fix_text(it, swaps)
         if b.get("type") == "table":
             for f in ("head", "rows"):
                 if isinstance(b.get(f), list):

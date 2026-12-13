@@ -20,7 +20,7 @@ async function main() {
   try {
     const lines = createInterface({ input: service.stdout });
     const listening = new Promise(resolve => lines.on('line', line => {
-      const match = line.match(/EasyRead 已启动：(http:\/\/127\.0\.0\.1:\d+)/u);
+      const match = line.match(/ResearchReader 已启动：(http:\/\/127\.0\.0\.1:\d+)/u);
       if (match) resolve(match[1]);
     }));
     url = await Promise.race([listening, exited.then(code => {
@@ -28,7 +28,7 @@ async function main() {
     }), new Promise((_, reject) => {
       timer = setTimeout(() => reject(Error('Fixture startup timed out')), 30000);
     })]);
-    browser = await chromium.launch();
+    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
     page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1440, height: 1000 } });
     page.setDefaultTimeout(8000);
     await page.goto(url);

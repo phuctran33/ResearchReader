@@ -21,13 +21,13 @@ fs.writeFileSync(fixture, `<!doctype html><meta charset="utf-8">
 <div id="selbar"></div><script src="${url('vendor/katex/katex.min.js')}"></script>`);
 const timeout = setTimeout(() => { console.error('Math rendering check timed out'); app.exit(1); }, 30000);
 app.whenReady().then(async () => {
-  const win = new BrowserWindow({ show: false, width: 980, height: 620, webPreferences: { sandbox: true } });
+  const win = new BrowserWindow({ show: false, width: 980, height: 620, webPreferences: { sandbox: true, offscreen: true, backgroundThrottling: false } });
   try {
     await win.loadFile(fixture);
     await win.webContents.executeJavaScript(`
       window.PR = {state:{reader:{notes:{}},discussion:{entries:[]}}, prefs:{}, store:{mode:'server'},
         $: s=>document.querySelector(s), $$:(s,el=document)=>[...el.querySelectorAll(s)],
-        debounce:fn=>fn, myNotes:()=>Object.values(PR.state.reader.notes), noteEl:el=>el};
+        emit:()=>{}, debounce:fn=>fn, myNotes:()=>Object.values(PR.state.reader.notes), noteEl:el=>el};
       document.querySelector('#b-inline .zh').innerHTML = '选中的公式 ' + katex.renderToString(String.raw\`x_i^2 + \\frac{a+b}{c}\`) + ' 与正文一致';
       document.querySelector('.math-body').innerHTML = katex.renderToString(String.raw\`E = \\sum_{i=1}^{n} x_i^2\`,{displayMode:true});
       document.querySelector('#b-mixed .zh').innerHTML = '运行时，' + katex.renderToString('C') + ' 编排模块 (language module)，其中 ' + katex.renderToString('M_{i}') + ' 是模型。';

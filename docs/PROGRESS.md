@@ -38,3 +38,11 @@
 - Đóng gói PyInstaller và NSIS thành `ResearchReader-Setup-1.0.0.exe` cho Windows x64. Tách tên ứng dụng, thư mục cấu hình và deep link khỏi EasyRead. Giữ thông báo MIT trong source và gói desktop.
 - Bản backend đóng gói qua smoke test import PDF, đọc tọa độ, tạo ảnh gốc và xuất công thức trong EPUB. Bản desktop đóng gói đã mở bốn PDF và kiểm tra zoom, chuyển trang, đối chiếu song ngữ, glossary và ghi chú.
 - Kiểm tra AI Assistant trực tiếp trên đoạn tóm tắt DPO. Câu trả lời tiếng Việt dẫn trang 1 PDF. Thêm hướng dẫn cài đặt, chạy, bảo mật và build bằng tiếng Việt và tiếng Anh.
+
+## V1.1 · QA, bảo mật và tối ưu · 13/12/2026
+
+- Lưu baseline V1.0 tại tag cục bộ `researchreader-v1.0.0`. Tách nhánh QA. Giữ nguyên hash bộ cài cũ.
+- Chặn model ghi trạng thái lô và đường dẫn ảnh. Kiểm tra kết thúc lượt Codex, lỗi cấu hình, hủy, trích dẫn và số liệu. Duy trì ưu tiên thuật ngữ thủ công và đồng bộ vị trí câu. Sửa highlight KaTeX, ngắt kết nối khi lưu ghi chú và cách ưu tiên trang được hỏi.
+- Chạy lại 772 test Python với 771 qua và 1 bỏ qua trên Windows. Cả 328 test Node qua. Kiểm tra Chrome, Electron, backend đóng gói và thư viện V1.0 trên bản sao cô lập. Build NSIS 1.1.0 x64 chưa ký.
+- Đo 5 paper công khai, tổng 163 trang. Tỷ lệ đưa đủ cụm bằng chứng ở 5 câu hỏi nêu trang tăng từ 0/5 lên 5/5. Không gọi Codex thật. Chưa đánh giá chất lượng ngữ nghĩa hoặc số token thực tế.
+- [Báo cáo QA](QA_REPORT.md) · [Bảo mật](SECURITY_REVIEW.md) · [Benchmark](BENCHMARK.md) · [Vấn đề còn lại](KNOWN_ISSUES.md)

@@ -1,0 +1,85 @@
+{
+  "version": "1.0.0",
+  "papers": {
+    "2305.18290": {
+      "pages": 27,
+      "seconds": [
+        0.548,
+        0.564,
+        0.527
+      ],
+      "text_chars": 95058,
+      "nonempty": 27,
+      "anchors": 5,
+      "order": true,
+      "located": 5,
+      "evidence": false,
+      "prompt_chars": 30891,
+      "control_chars": 162
+    },
+    "1512.03385": {
+      "pages": 12,
+      "seconds": [
+        0.314,
+        0.319,
+        0.324
+      ],
+      "text_chars": 60542,
+      "nonempty": 12,
+      "anchors": 5,
+      "order": true,
+      "located": 5,
+      "evidence": false,
+      "prompt_chars": 30890,
+      "control_chars": 185
+    },
+    "2204.01075": {
+      "pages": 51,
+      "seconds": [
+        0.451,
+        0.455,
+        0.474
+      ],
+      "text_chars": 80776,
+      "nonempty": 51,
+      "anchors": 5,
+      "order": true,
+      "located": 5,
+      "evidence": false,
+      "prompt_chars": 25141,
+      "control_chars": 59
+    },
+    "0805.2368": {
+      "pages": 43,
+      "seconds": [
+        0.603,
+        0.58,
+        0.652
+      ],
+      "text_chars": 107558,
+      "nonempty": 43,
+      "anchors": 5,
+      "order": true,
+      "located": 5,
+      "evidence": false,
+      "prompt_chars": 30776,
+      "control_chars": 433
+    },
+    "1712.01208": {
+      "pages": 30,
+      "seconds": [
+        0.536,
+        0.607,
+        0.558
+      ],
+      "text_chars": 99861,
+      "nonempty": 30,
+      "anchors": 5,
+      "order": true,
+      "located": 5,
+      "evidence": false,
+      "prompt_chars": 30525,
+      "control_chars": 10
+    }
+  }
+}

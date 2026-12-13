@@ -7,7 +7,7 @@ import unittest
 import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -15,6 +15,19 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
 from easyread.server import http
+from easyread.server.server import Handler
+
+
+class DisconnectTest(unittest.TestCase):
+    def test_client_closes_during_post_response(self):
+        for error in (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+            handler = MagicMock()
+            handler.headers = {"X-Token": handler.app.token}
+            handler._post.side_effect = error()
+            Handler.do_POST(handler)
+            handler._post.assert_called_once()
+            self.assertIs(handler.close_connection, True)
+            handler._json.assert_not_called()
 
 
 class QuietHandler(BaseHTTPRequestHandler):

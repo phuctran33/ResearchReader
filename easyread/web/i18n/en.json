@@ -1,4 +1,6 @@
 {
+  "模型输出的页码超出当前批次": "The response contains a page outside the requested batch.",
+  "译文 {id} 改动了公式、代码、引用或数据，请重试": "Translation of {id} changed math, code, citations or numbers. Please retry.",
   "专注": "Focus",
   "原术语": "Source term",
   "添加术语": "Add term",

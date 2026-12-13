@@ -1,4 +1,6 @@
 {
+  "模型输出的页码超出当前批次": "Số trang trong phản hồi nằm ngoài nhóm trang đang dịch.",
+  "译文 {id} 改动了公式、代码、引用或数据，请重试": "Bản dịch đoạn {id} làm thay đổi công thức, mã, trích dẫn hoặc số liệu. Hãy thử lại.",
   "专注": "Tập trung",
   "侧栏": "Thanh bên",
   "阅读侧栏": "Thanh bên trình đọc",

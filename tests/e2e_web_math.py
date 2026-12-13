@@ -10,6 +10,7 @@ from unittest.mock import patch
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
+from tests.helpers.web_server import stop_server
 from easyread.library.library import Library
 from easyread.library.store import write_json_atomic
 from easyread.weblog import snapshot
@@ -43,6 +44,7 @@ def run():
                             'quote': old_quote, 'kind': 'highlight', 'color': 'yellow', 'updated': '2026-01-01T00:00:00Z'}}])
         write_json_atomic(home / 'config.json', {'engine': 'none', 'check_updates': False})
         env = {**os.environ, 'EASYREAD_HOME': str(home), 'EASYREAD_LIBRARY': str(lib.root), 'PYTHONUTF8': '1'}
+        url = None
         server = subprocess.Popen([sys.executable, '-m', 'easyread', 'serve', '--port', '0'], cwd=ROOT,
                                   env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding='utf-8')
         try:
@@ -77,7 +79,7 @@ def run():
                 print(json.dumps({'online': True, 'language_switch': True, 'existing_highlight': True,
                                   'reload': True, 'offline': True, 'browser_errors': errors}))
         finally:
-            server.terminate(); server.wait(timeout=10); server.stdout.close()
+            stop_server(server, url)
 
 
 if __name__ == '__main__':

@@ -42,6 +42,7 @@ def save(ws, body: dict) -> dict:
             previous = dict(row)
             row["zh"] = target
             terms.unify(entries, {"blocks": paper.get("blocks", []), "glossary": [previous]})
+        paper.setdefault("preferred_terms", {})[key] = target
         paper["glossary"] = entries
         return {"glossary": entries}
 

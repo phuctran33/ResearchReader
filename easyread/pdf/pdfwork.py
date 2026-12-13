@@ -69,7 +69,7 @@ def extract_text(pdf: Path, out_dir: Path) -> int:
                 # page. Unbounded text includes the off-page content; pdfplumber
                 # also builds and retains a full Python layout for every tile.
                 # Use one native text page for both outputs and close it eagerly.
-                text = tp.get_text_bounded()
+                text = tp.get_text_bounded().replace("\r\n", "\n")
                 bounds, rotation = page.get_bbox(), page.get_rotation()
                 chars = []
                 count = tp.count_chars()

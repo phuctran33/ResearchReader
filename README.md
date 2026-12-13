@@ -6,9 +6,16 @@
 
 V1.1 ưu tiên ngữ cảnh của trang được hỏi. Ví dụ, nhập “Trang PDF 2 báo cáo kết quả nào?”. Khi dịch sang tiếng Việt, ứng dụng kiểm tra một số sai lệch công thức, mã, số và trích dẫn trước khi lưu. Nếu báo lỗi, hãy đối chiếu bản gốc rồi thử lại phạm vi nhỏ. Xem [báo cáo QA](docs/QA_REPORT.md), [benchmark](docs/BENCHMARK.md) và [giới hạn hiện tại](docs/KNOWN_ISSUES.md).
 
-## Cài đặt trên Windows
+## Cài đặt trên Windows x64
 
-Mở `ResearchReader-Setup-1.1.0.exe` trong `dist/electron` sau khi build. Nếu dùng tính năng AI, cài [Codex CLI chính thức](https://learn.chatgpt.com/docs/developer-commands?surface=cli), đăng nhập bằng ChatGPT rồi kiểm tra trạng thái trong **Cài đặt → Mô hình**. Bản Codex CLI dùng tài khoản hiện có và không yêu cầu nhập API key trong ResearchReader.
+1. [Tải bộ cài ResearchReader 1.1.0 (.exe)](https://github.com/phuctran33/ResearchReader/releases/download/researchreader-v1.1.0/ResearchReader-Setup-1.1.0.exe).
+2. Mở tệp vừa tải, làm theo hướng dẫn trong bộ cài rồi mở **ResearchReader** từ menu Start.
+
+Nếu đã cài ResearchReader, đóng app rồi chạy cùng tệp trên để cập nhật. Chọn thư mục cài hiện tại nếu bộ cài hỏi. Bộ cài chưa ký số.
+
+### Bật dịch và hỏi AI
+
+Bạn có thể nhập và đọc PDF ngay sau khi cài. Để dùng AI, cài [Codex CLI chính thức](https://learn.chatgpt.com/docs/developer-commands?surface=cli), đăng nhập bằng ChatGPT rồi kiểm tra trạng thái trong **Cài đặt → Mô hình**.
 
 ```powershell
 codex --version
@@ -27,6 +34,8 @@ ResearchReader kiểm tra các tùy chọn bảo mật trên bản CLI tại má
 5. Trong mục **Thuật ngữ**, thêm cách dịch hoặc sửa mục đã có. Khi tiếng Anh trong khối xác định được nghĩa tương ứng, ResearchReader cập nhật bản dịch trong khối đó. Dùng **Lưu vào ghi chú bài báo** ở câu trả lời AI và **Xuất ghi chú** trong reader để lấy Markdown.
 
 Đổi giao diện English hoặc Tiếng Việt bằng nút ngôn ngữ trên thư viện. Bảng tiếng Việt bao phủ các luồng chính. Các chuỗi chưa dịch dùng tiếng Anh.
+
+Trong **Cài đặt → Đọc**, chọn chế độ Sáng/Tối, một trong năm màu nhấn, nền vùng đọc hoặc mật độ danh sách thư viện. Xem trước màu ngay trong cài đặt rồi bấm **Lưu** để áp dụng cho các tab đang mở và lần mở app tiếp theo. Từ trình đọc, vào **Aa → Cài đặt khác…** để mở cùng phần này.
 
 ## Chạy và build từ mã nguồn
 

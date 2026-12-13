@@ -1,10 +1,11 @@
 # ResearchReader
 
-## 1.1.0 · 13/12/2026 · Bản ứng viên Windows
+## 1.1.0 · 13/12/2026 · Windows x64
 
 - Kiểm tra cặp văn bản Anh–Việt trước khi ghi, giữ ưu tiên thuật ngữ, sửa highlight công thức và ưu tiên trang PDF được hỏi.
 - Giới hạn trường dữ liệu từ AI, phát hiện phản hồi Codex dở dang và dừng khi thiếu điều kiện bảo mật.
 - Thêm kiểm thử và [benchmark trên 5 paper](docs/BENCHMARK.md). Xem [kết quả QA và rollback](docs/QA_REPORT.md).
+- Thêm tùy chọn màu nhấn, nền vùng đọc và mật độ danh sách thư viện trong **Cài đặt → Đọc**.
 
 # 更新记录
 

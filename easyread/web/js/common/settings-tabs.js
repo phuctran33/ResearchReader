@@ -23,12 +23,26 @@
       sel("dockSide", PR.t("侧栏位置"), [["left", PR.t("左侧")], ["right", PR.t("右侧")]]) +
       '</div><div class="keys-foot" style="margin-top:4px"><button class="btn sm" data-type-reset>' + PR.t("恢复默认排版") + "</button></div>";
   }
+  function appearanceHtml(s) {
+    const select = (key, label, options, swatch = "") =>
+      '<label class="field"><span>' + label + '</span><span class="appearance-control">' +
+      '<select class="input" data-appearance="' + key + '">' + PR.opt(options, s.appearance?.[key] || options[0][0]) +
+      '</select>' + swatch + '</span></label>';
+    const accent = [["green", PR.t("绿色")], ["blue", PR.t("蓝色")], ["violet", PR.t("紫色")],
+      ["amber", PR.t("琥珀色")], ["slate", PR.t("蓝灰色")]];
+    const backgrounds = [["default", PR.t("默认")], ["warm", PR.t("暖色")], ["neutral", PR.t("中性色")]];
+    const density = [["standard", PR.t("默认")], ["compact", PR.t("紧凑")], ["comfortable", PR.t("宽松")]];
+    return '<div class="appearance-settings grid2"><label class="field"><span>' + PR.t("界面主题") + '</span><select class="input" id="themeSel">' +
+      PR.opt([["auto", PR.t("跟随系统")], ["light", PR.t("浅色")], ["dark", PR.t("深色")]], s.theme) + "</select></label>" +
+      select("accent", PR.t("强调色"), accent, '<span class="appearance-swatch accent-swatch" aria-hidden="true"></span>') +
+      select("readingBackground", PR.t("阅读背景"), backgrounds, '<span class="appearance-swatch paper-swatch" aria-hidden="true"></span>') +
+      (location.protocol === "file:" ? "" : select("libraryDensity", PR.t("文献列表密度"), density)) + "</div>";
+  }
   T.reading = {
     render(s) {
-      return typeHtml(s) + '<h4 class="set-h">' + PR.t("阅读工具") + '</h4><div class="switch-list">' +
+      return appearanceHtml(s) + typeHtml(s) + '<h4 class="set-h">' + PR.t("阅读工具") + '</h4><div class="switch-list">' +
         PR.FEATURES.map(([id, name, , desc]) => '<label class="switch-row"><span><b>' + name + "</b><small>" + desc + '</small></span><input type="checkbox" class="switch" data-feat="' + id + '"' + (s.ui.features[id] !== false ? " checked" : "") + "></label>").join("") +
-        "</div>" + '<div class="settings-sec grid2"><label class="field"><span>' + PR.t("界面主题") + '</span><select class="input" id="themeSel">' +
-        PR.opt([["auto", PR.t("跟随系统")], ["light", PR.t("浅色")], ["dark", PR.t("深色")]], s.theme) + "</select></label>" +
+        "</div>" + '<div class="settings-sec grid2">' +
         (location.protocol === "file:" ? "" : '<label class="field"><span>' + PR.t("界面语言") + '</span><select class="input" id="langSel">' +
           PR.opt([["auto", PR.t("跟随系统")], ["zh", PR.t("简体中文")], ["zh-Hant", PR.t("繁体中文")], ["en", PR.t("英文")], ["ko", PR.t("韩文")], ["vi", "Tiếng Việt"]], s.lang || PR.langChoice) + "</select></label>") +
         (location.protocol === "file:" ? "" : '<label class="field"><span>' + PR.t("默认译文语言") + '</span><select class="input" id="targetSel">' +
@@ -46,6 +60,11 @@
       else if (t) s.type[t] = t === "margin" ? e.target.value === "true" : ["fs", "measure", "lh"].includes(t) ? +e.target.value : e.target.value;
       if (e.target.dataset.feat) s.ui.features[e.target.dataset.feat] = e.target.checked;
       if (e.target.id === "themeSel") { s.theme = e.target.value; PR.applyTheme(s.theme); }
+      const appearance = e.target.dataset.appearance;
+      if (appearance && Object.hasOwn(s.appearance, appearance)) {
+        s.appearance[appearance] = e.target.value;
+        PR.appearance.preview(s.appearance);
+      }
       if (e.target.id === "langSel") s.lang = e.target.value;
       if (e.target.id === "targetSel") s.target = e.target.value;
       return false;

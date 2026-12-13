@@ -31,7 +31,7 @@ body.ch-open #chatpanel { transform: none; }
 .cm.ai { font: 15px/1.9 var(--reader-zh); color: var(--ink); }
 .cm.ai .who { display: flex; align-items: center; gap: 7px; font: 12.5px var(--ui); color: var(--ink-2); margin-bottom: 4px; }
 .cm-style { margin-left: auto; color: var(--accent); font-size: 11px; white-space: nowrap; }
-.cm.ai .av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.cm.ai .av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
 .cm.ai .av svg { width: 13px; height: 13px; }
 .cm.ai .body { padding-left: 29px; }
 .cm.ai .body p { margin: 0 0 .7em; }
@@ -118,7 +118,7 @@ body.ch-open #chatpanel { transform: none; }
 .ch-menu .ch-effort-seg button.on { background: var(--surface); color: var(--accent); box-shadow: 0 0 0 1px var(--rule-2), 0 1px 2px rgba(0,0,0,.08); }
 .ch-menu b { display: flex; width: 100%; gap: 20px; }
 .ch-menu { max-width: calc(100% - 16px); min-width: min(250px, calc(100% - 16px)); max-height: 50vh; overflow-y: auto; }
-.ch-send { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.ch-send { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
 .ch-send:hover { opacity: .88; }
 .ch-send.stop { background: var(--ink); color: var(--bg); }
 :root[data-theme="dark"] .ch-send { color: #10201f; }

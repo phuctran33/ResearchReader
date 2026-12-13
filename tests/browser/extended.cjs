@@ -8,12 +8,13 @@ const { createInterface } = require('node:readline');
 const os = require('node:os');
 
 const cases = ['chat-composer', 'reader-dock-references', 'paper-note-layout', 'paper-note-quotes',
-  'paper-note-sources', 'paper-note-workspace', 'reader-dock'];
+  'paper-note-sources', 'paper-note-workspace', 'reader-dock', 'appearance'];
 
 async function runCase(browser, url, name, index) {
-  const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1440, height: 1000 } });
-  page.setDefaultTimeout(15000);
+  const context = await browser.newContext({ locale: 'zh-CN', viewport: { width: 1440, height: 1000 } });
   try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
     await page.route('**/chat', route => route.request().method() === 'POST'
       ? route.fulfill({ body: '{"thread":"test"}\n{"t":"mock response"}\n{"done":true,"id":"mock"}\n' })
       : route.fulfill({ json: { models: [{ id: 'mock', label: 'Mock', ready: true, engine: 'openai' }],
@@ -27,7 +28,7 @@ async function runCase(browser, url, name, index) {
     await page.waitForFunction(() => PR.store.pending === 0);
     console.log('PASS', name, result);
   } finally {
-    await page.close();
+    await context.close();
   }
 }
 

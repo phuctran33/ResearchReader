@@ -16,8 +16,10 @@
     await modelSaveQueue;
     const [d, chat] = await Promise.all([PR.api("/api/config"), PR.api("/api/chat/models").catch(() => null)]);
     if (!PR.token) PR.token = (await PR.api("/api/library")).token;
+    const appearance = PR.appearance.values();
     Object.assign(st, { tab: typeof tab === "string" && tab !== "engine" ? tab : "chat", cfg: d.config, presets: d.presets, groups: d.groups || [], chat,
       fetchMsg: null, apiTyping: false, advOpen: false, ui: { features: Object.assign({}, PR.features), keys_on: PR.keysOn, keys: Object.assign({}, PR.keymap) },
+      appearance, originalAppearance: { ...appearance },
       theme: PR.ls.get("easyread-prefs", {}).theme || "auto", recording: null, editing: null, form: null, chatKeys: null, type: null, transChecked: false });
     render();
     dlg().classList.add("open");
@@ -106,6 +108,12 @@
     const r = await PR.api("/api/config", { method: "POST", body: PR.settingsTabs.engine.collect(st) });
     st.cfg = r.config;
     if (st.chat) st.chat = await PR.api("/api/chat/models", { method: "POST", body: { models: st.chat.models, default: st.chat.default, keys: st.chatKeys || {} } });
+    const changed = Object.entries(st.appearance).filter(([key, value]) => value !== st.originalAppearance[key]);
+    if (changed.length) {
+      const appearance = Object.assign(PR.appearance.values(), Object.fromEntries(changed));
+      await PR.api("/api/prefs", { method: "POST", body: { ui: { appearance } } });
+      PR.appearance.update(appearance);
+    }
     PR.applyUi(st.ui, true);
     PR.ls.set("easyread-auto-translate", !!st.cfg.auto_translate);
     const prefs = PR.ls.get("easyread-prefs", {});
@@ -129,6 +137,13 @@
     PR.emit("settings-saved", st);
   }
 
+  function cancel() {
+    PR.appearance.restore();
+    PR.applyTheme(PR.prefs?.theme || PR.ls.get("easyread-prefs", {}).theme);
+    st.recording = null;
+    dlg().classList.remove("open");
+  }
+
   PR.showText = function (title, text) {
     const d = PR.$("#textDlg");
     d.querySelector(".dialog").innerHTML = "<h2>" + PR.esc(title) + '</h2><pre class="logview">' + PR.esc(text || PR.t("（还没有记录）")) + '</pre><div class="actions"><button class="btn" data-close>' + PR.t("关闭") + "</button></div>";
@@ -144,7 +159,7 @@
   dlg().addEventListener("click", async (e) => {
     const closeBackdrop = backdropPress && e.target === dlg();
     backdropPress = false;
-    if (closeBackdrop || e.target.closest("#setCancel")) { st.recording = null; return dlg().classList.remove("open"); }
+    if (closeBackdrop || e.target.closest("#setCancel")) return cancel();
     const tb = e.target.closest("[data-set-tab]");
     if (tb) { sync(); st.tab = tb.dataset.setTab; st.recording = null; st.editing = null; render(); return; }
     if (e.target.closest("#showLog")) { const r = await PR.api("/api/log"); PR.showText(PR.t("运行日志"), r.text + "\n\n" + PR.t("（完整日志：{path}）", { path: r.path })); return; }
@@ -161,7 +176,7 @@
     if (!dlg().classList.contains("open")) return;
     const t = PR.settingsTabs[st.tab];
     if (st.recording && t && t.key) { e.preventDefault(); e.stopImmediatePropagation(); if (t.key(e, st)) render(); return; }
-    if (e.key === "Escape") dlg().classList.remove("open");
+    if (e.key === "Escape") cancel();
   }, true);
 
   /* ---------- 翻译设置：存的时候从 cfg 取（页面在 settings-chat.js，改动随时写回 cfg） ---------- */

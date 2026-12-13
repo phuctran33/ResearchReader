@@ -11,8 +11,10 @@
   --rule: #d7e0d9;
   --rule-2: #c0cec4;
   --accent: #286753;
-  --accent-soft: rgba(40, 103, 83, .08);
-  --accent-soft-2: rgba(40, 103, 83, .14);
+  --on-accent: #fff;
+  --accent-soft: color-mix(in srgb, var(--accent) 8%, transparent);
+  --accent-soft-2: color-mix(in srgb, var(--accent) 14%, transparent);
+  --reading-background: var(--bg);
   --mine: #9c5f1c;
   --mine-soft: rgba(156, 95, 28, .09);
   --danger: #b0472f;
@@ -66,8 +68,9 @@ html[data-target="vi"] { --serif-zh: Cambria, "Times New Roman", serif; --sans-z
   --rule: #384940;
   --rule-2: #4c6256;
   --accent: #9fd5b6;
-  --accent-soft: rgba(159, 213, 182, .09);
-  --accent-soft-2: rgba(159, 213, 182, .16);
+  --on-accent: #10201f;
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
+  --accent-soft-2: color-mix(in srgb, var(--accent) 16%, transparent);
   --mine: #d8a35c;
   --mine-soft: rgba(216, 163, 92, .10);
   --danger: #e08a72;
@@ -83,6 +86,20 @@ html[data-target="vi"] { --serif-zh: Cambria, "Times New Roman", serif; --sans-z
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .45);
   --shadow-lg: 0 2px 6px rgba(0, 0, 0, .3), 0 24px 60px rgba(0, 0, 0, .55);
 }
+
+:root[data-accent="blue"] { --accent: #245a9e; }
+:root[data-accent="violet"] { --accent: #69469a; }
+:root[data-accent="amber"] { --accent: #875017; }
+:root[data-accent="slate"] { --accent: #4b5b70; }
+:root[data-theme="dark"][data-accent="blue"] { --accent: #a1c8fc; }
+:root[data-theme="dark"][data-accent="violet"] { --accent: #d2b8fd; }
+:root[data-theme="dark"][data-accent="amber"] { --accent: #edbe82; }
+:root[data-theme="dark"][data-accent="slate"] { --accent: #bccadd; }
+
+:root[data-reading-background="warm"] { --reading-background: #fcf2e2; }
+:root[data-reading-background="neutral"] { --reading-background: #f7f7f7; }
+:root[data-theme="dark"][data-reading-background="warm"] { --reading-background: #27211d; }
+:root[data-theme="dark"][data-reading-background="neutral"] { --reading-background: #1d2025; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -124,8 +141,7 @@ svg.i.sm { width: 15px; height: 15px; }
 .btn.line { box-shadow: inset 0 0 0 1px var(--rule-2); }
 .btn.primary { background: var(--ink); color: var(--bg); }
 .btn.primary:hover { opacity: .9; background: var(--ink); color: var(--bg); }
-.btn.accent { background: var(--accent); color: #fff; }
-:root[data-theme="dark"] .btn.accent { color: #10201f; }
+.btn.accent { background: var(--accent); color: var(--on-accent); }
 .btn.accent:hover { opacity: .9; background: var(--accent); }
 .btn.danger { color: var(--danger); }
 .btn.danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }

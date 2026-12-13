@@ -108,7 +108,9 @@ def rules(target: str = "zh") -> str:
     name = langs.prompt_name(target)
     return (_swap(RULES, _RULES_SWAP, target) +
             f"\n- 译文语言是{name}：zh、caption_zh、image_zh、title_zh 这些字段名是历史叫法，里面一律写{name}，不要写中文。"
-            + (_EN if target == "en" else ""))
+            + (_EN if target == "en" else "")
+            + ("\n- Giữ nguyên toàn bộ mã nguồn và mã giả, kể cả chú thích nằm trong khối mã. "
+               "Nếu nguồn mờ, ghi [không rõ, xem trang N]." if target == "vi" else ""))
 
 
 def schema(target: str = "zh") -> str:

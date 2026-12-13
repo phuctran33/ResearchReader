@@ -18,10 +18,17 @@ _HANT = """- 忠實：保留原文的論證順序、章節編號、公式、表�
 - 術語全文統一；首次出現的核心術語寫「{term}」。已有術語表必須遵守。{statistics}"""
 
 
+VIETNAMESE = """- Dịch đầy đủ bằng tiếng Việt học thuật tự nhiên. Giữ lập luận, mức độ chắc chắn, điều kiện, phủ định và đối tượng so sánh của tác giả. Giữ nguyên số liệu, đơn vị, chỉ số, công thức, tên biến và khóa trích dẫn.
+- Chỉ dịch nội dung nguồn. Giữ nguyên mã nguồn và cấu trúc mã giả, kể cả thụt lề và chuỗi ký tự. Không sửa lỗi của tác giả hoặc bổ sung nhận xét vào bản dịch.
+- Dùng glossary theo ngữ cảnh. Khi một thuật ngữ quan trọng xuất hiện lần đầu, có thể dùng “phát hiện ngoại lệ (outlier detection)”, “hàm mất mát (loss function)” hoặc “suy luận (inference)”. Giữ tên riêng và thuật ngữ tiếng Anh khi cách dịch dễ gây hiểu nhầm."""
+
+
 def default(target="zh", language=None):
     """The editor and translator use the same localized factory prompt."""
     target, language = langs.valid(target), language or i18n.lang()
-    if language in ("en", "ko"):  # 韩文界面沿用英文提示词：没有单独的韩文版，免得显示中文
+    if target == "vi":
+        return VIETNAMESE
+    if language in ("en", "ko", "vi"):
         name = "Simplified Chinese" if target == "zh" else langs.TARGETS[target][2]
         term = '"English term (original-language term)"' if target == "en" else f'"{name} term (English)"'
         statistics = (' In statistics, translate standard error as "' + ("標準誤差" if target == "zh-Hant" else "标准误差") + '".') if langs.chinese(target) else ""

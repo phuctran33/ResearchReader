@@ -63,6 +63,24 @@ class LangsTest(unittest.TestCase):
         self.assertIn("意大利语（Italiano）", text)
         self.assertNotIn("标准误差", text)
 
+    def test_vietnamese_translation_persists_formula_and_citation(self):
+        expected = "Hàm mất mát (loss function) là $L(x)=x^2$ [1]."
+
+        def run(cfg, prompt, cwd, images=None, cancel=None, meter=None):
+            self.assertIn("Tiếng Việt", prompt)
+            self.assertIn("mã nguồn và mã giả", prompt)
+            return json.dumps({"meta": {"title_zh": "Hàm mất mát", "title_en": "Loss function"},
+                               "blocks": [{"id": "p1-1", "type": "para", "page": 1,
+                                           "en": "The loss function is $L(x)=x^2$ [1].", "zh": expected}]})
+
+        cfg = {"engine": "openai", "batch_pages": 1, "concurrency": 1, "openai": {"vision": False}, "target": "vi"}
+        with mock.patch.object(engines, "run", run), mock.patch.object(translate.netcheck, "problem", return_value=""), \
+                mock.patch.object(translate.pdfwork, "locate"), mock.patch.object(translate, "tex_problems", return_value=[]):
+            translate.translate_pages(self.ws, cfg, [1], threading.Event(), lambda *a: None)
+        paper = type(self.ws)(self.ws.root).load("paper")
+        self.assertEqual(paper["meta"]["target"], "vi")
+        self.assertEqual(paper["blocks"][0]["zh"], expected)
+
     def test_english_prompt_any_source_language(self):
         """#48 译成英文：原文可能是德语、中文等任何语言；原文本来就是英文时照抄。"""
         set_meta(self.ws, target="en")

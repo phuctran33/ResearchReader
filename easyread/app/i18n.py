@@ -15,9 +15,9 @@ from pathlib import Path
 
 # 不导入 config：config 间接导入了很多用 tr 的模块，这里保持没有包内依赖
 EN_PATH = Path(__file__).resolve().parent.parent / "web" / "i18n" / "en.json"
-CHOICES = ("auto", "zh", "zh-Hant", "en", "ko")
-LOCALES = ("zh-Hant", "ko")  # 除英文外另有词典的界面语言，文件是 web/i18n/<代码>.json
-EN_FALLBACK = ("ko",)  # 这些语言缺词条时显示英文；繁体中文缺词条时仍显示简体原文
+CHOICES = ("auto", "zh", "zh-Hant", "en", "ko", "vi")
+LOCALES = ("zh-Hant", "ko", "vi")  # 除英文外另有词典的界面语言，文件是 web/i18n/<代码>.json
+EN_FALLBACK = ("ko", "vi")
 
 
 @lru_cache(maxsize=1)
@@ -57,6 +57,8 @@ def _is_zh(tag: str | None) -> bool:
 
 def _tag_lang(tag: str) -> str:
     tag = tag.strip().lower().replace("_", "-")
+    if tag.split(":")[0].split(".")[0].split("-")[0] in ("vi", "vietnamese"):
+        return "vi"
     if tag.split(":")[0].split(".")[0].split("-")[0] in ("ko", "korean"):  # ko-KR、ko_KR.UTF-8、Korean_Korea.949
         return "ko"
     if not _is_zh(tag):
@@ -83,6 +85,8 @@ def system_lang() -> str:
                 return "zh-Hant"
             if code & 0x3FF == 0x12:  # LANG_KOREAN
                 return "ko"
+            if code & 0x3FF == 0x2A:  # LANG_VIETNAMESE
+                return "vi"
             return "zh" if code & 0x3FF == 0x04 else "en"
         except (AttributeError, OSError):
             pass
@@ -93,7 +97,7 @@ def system_lang() -> str:
             return _tag_lang(first)
         except (OSError, subprocess.SubprocessError):
             pass
-    return "zh"  # 判断不出来时保持原来的中文
+    return "vi"
 
 
 def choice() -> str:
@@ -123,7 +127,7 @@ def inject(page: str, language: str | None = None) -> str:
     from . import config  # 用到时再导入，见文件开头
     from ..translate import langs
     target = langs.valid(config.load().get("target"))  # 设置里的译文语言：按钮文字、没译过的论文用它
-    tag = {"zh": "zh-CN", "zh-Hant": "zh-Hant", "en": "en", "ko": "ko"}.get(language, "zh-CN")
+    tag = "zh-CN" if language == "zh" else language
     page = page.replace('<html lang="zh-CN">', f'<html lang="{tag}" data-lang-choice="{picked}" data-target="{target}">', 1)
     if language in ("en", *LOCALES):
         payload = json.dumps(ui_dict(language), ensure_ascii=False).replace("<", "\\u003c")

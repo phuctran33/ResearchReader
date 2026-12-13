@@ -6,7 +6,7 @@ window.PR = window.PR || {};
 
   let dict = {};
   try { dict = JSON.parse((document.getElementById("pr-i18n") || {}).textContent || "{}"); } catch (e) { dict = {}; }
-  PR.lang = ["en", "zh-Hant", "ko"].includes(document.documentElement.lang) ? document.documentElement.lang : "zh";
+  PR.lang = ["en", "zh-Hant", "ko", "vi"].includes(document.documentElement.lang) ? document.documentElement.lang : "zh";
   PR.langChoice = document.documentElement.dataset.langChoice || "auto";  // 设置里选的：auto 跟随系统
   PR.target = document.documentElement.dataset.target || "zh";  // 译文语言（论文翻成什么），名字表在 util.js
 

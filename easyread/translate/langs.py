@@ -6,6 +6,7 @@ from __future__ import annotations
 
 # 代码 → (界面上显示的名字, 提示词里怎么称呼, 英文名)
 TARGETS = {
+    "vi": ("Tiếng Việt", "越南语（Tiếng Việt）", "Vietnamese"),  # i18n-ok
     "zh": ("简体中文", "中文", "Chinese"),  # i18n-ok 语言名
     "zh-Hant": ("繁體中文", "繁体中文（正體中文）", "Traditional Chinese"),  # i18n-ok
     "en": ("English", "英文（English）", "English"),  # i18n-ok 原文可能是任何语言，见 prompts.py 的 _EN

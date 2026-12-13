@@ -105,6 +105,15 @@ class I18nTest(unittest.TestCase):
                 (Path(tmp) / "ko.json").unlink()
                 self.assertEqual(i18n.ui_dict("ko"), i18n.en_dict())
 
+    def test_vietnamese_interface(self):
+        self.assertEqual(i18n._tag_lang("vi-VN"), "vi")
+        with mock.patch.object(i18n, "lang", lambda: "vi"):
+            self.assertEqual(i18n.tr("文献库"), "Thư viện")
+            self.assertEqual(i18n.tr("第 {p} / {n} 页", p=2, n=5), "Trang 2 / 5")
+        page = i18n.inject('<html lang="zh-CN"><title>ResearchReader</title>', "vi")
+        self.assertIn('<html lang="vi"', page)
+        self.assertIn('"文献库": "Thư viện"', page)
+
 
 if __name__ == "__main__":
     unittest.main()

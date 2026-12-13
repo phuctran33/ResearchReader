@@ -6,7 +6,7 @@
   if (!btn) return;
   if (location.protocol === "file:") { btn.hidden = true; return; }
   // 语言名用各自的写法，不跟随界面语言：看不懂当前界面的人也找得到自己的语言
-  const LANGS = [["zh", "中", "简体中文", "zh-Hans"], ["zh-Hant", "繁", "繁體中文", "zh-Hant"], ["en", "EN", "English", "en"], ["ko", "KO", "한국어", "ko"]];  // i18n-ok 末项是这一行的 lang 属性
+  const LANGS = [["zh", "中", "简体中文", "zh-Hans"], ["zh-Hant", "繁", "繁體中文", "zh-Hant"], ["en", "EN", "English", "en"], ["ko", "KO", "한국어", "ko"], ["vi", "VI", "Tiếng Việt", "vi"]];  // i18n-ok
   const current = LANGS.find(([code]) => code === PR.lang) || LANGS[0];
   btn.innerHTML = "<span>" + current[1] + "</span>" + PR.icon("chevron", "sm");
   btn.title = PR.t("界面语言");

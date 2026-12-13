@@ -21,6 +21,7 @@ window.PR = window.PR || {};
 
   /* 译文语言的名字跟着界面语言写：中文界面“日语”，英文界面“Japanese” */
   PR.TARGETS = [["zh", PR.t("简体中文")], ["zh-Hant", PR.t("繁体中文")], ["en", PR.t("英语")], ["ja", PR.t("日语")], ["ko", PR.t("韩语")], ["es", PR.t("西班牙语")], ["fr", PR.t("法语")], ["de", PR.t("德语")], ["it", PR.t("意大利语")]];
+  PR.TARGETS.push(["vi", PR.t("越南语")]);
   // 按钮上（“翻译成中文”）简体照旧叫中文，只在选语言的下拉里分简繁
   PR.targetName = (code) => code === "zh" || !code ? PR.t("中文") : (PR.TARGETS.find(([k]) => k === code) || PR.TARGETS[0])[1];
 
@@ -71,7 +72,7 @@ window.PR = window.PR || {};
     if (s < 3600) return PR.t("{n} 分钟前", { n: Math.floor(s / 60) });
     if (s < 86400) return PR.t("{n} 小时前", { n: Math.floor(s / 3600) });
     if (s < 86400 * 30) return PR.t("{n} 天前", { n: Math.floor(s / 86400) });
-    return new Date(iso).toLocaleDateString({ en: "en-US", "zh-Hant": "zh-TW", ko: "ko-KR" }[PR.lang] || "zh-CN");
+    return new Date(iso).toLocaleDateString({ en: "en-US", "zh-Hant": "zh-TW", ko: "ko-KR", vi: "vi-VN" }[PR.lang] || "zh-CN");
   };
 
   PR.uid = (p) => (p || "n") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

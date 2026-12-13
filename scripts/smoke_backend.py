@@ -12,11 +12,13 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+PROBE_TEXT = "ResearchReader packaging smoke test."
+
 
 def probe_pdf() -> bytes:
     # A real text page, generated without importing the dependencies that the
     # artifact is supposed to contain. This catches missing pdfium / Pillow.
-    content = b"BT /F1 18 Tf 72 700 Td (EasyRead packaging smoke test.) Tj ET"
+    content = f"BT /F1 18 Tf 72 700 Td ({PROBE_TEXT}) Tj ET".encode("ascii")
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -44,7 +46,7 @@ def main():
         home = Path(tmp)
         pdf = home / "probe.pdf"
         pdf.write_bytes(probe_pdf())
-        env = dict(os.environ, EASYREAD_HOME=str(home), EASYREAD_LIBRARY=str(home / "library"), PYTHONUTF8="1")
+        env = dict(os.environ, RESEARCHREADER_HOME=str(home), EASYREAD_LIBRARY=str(home / "library"), PYTHONUTF8="1")
         (home / "config.json").write_text(json.dumps({"engine": "none"}), encoding="utf-8")
         imported = subprocess.run([str(exe), "import", str(pdf), "--no-translate"], env=env, capture_output=True, text=True, encoding="utf-8", timeout=120)
         if imported.returncode:
@@ -53,7 +55,7 @@ def main():
         paper = json.loads((ws / "paper.json").read_text(encoding="utf-8"))
         assert len(paper["meta"]["pages"]) == 1, paper
         text = (ws / "extract" / "page-001.txt").read_text(encoding="utf-8")
-        assert "EasyRead packaging smoke test" in text, text
+        assert PROBE_TEXT in text, text
         chars = json.loads((ws / "extract" / "page-001.chars.json").read_text(encoding="utf-8"))
         assert chars, "PDFium did not extract coordinates"
         paper["blocks"] = [{"id": "eq1", "type": "math", "page": 1, "tex": r"\frac{1}{2}"}]
@@ -61,20 +63,22 @@ def main():
         output = home / "serve.log"
         with output.open("w", encoding="utf-8") as log:
             proc = subprocess.Popen([str(exe), "serve", "--port", "0"], env=env, stdout=log, stderr=log)
+            url = token = None
             try:
                 import re
-                url = None
                 for _ in range(100):
                     if proc.poll() is not None:
                         raise RuntimeError(output.read_text(encoding="utf-8"))
-                    match = re.search(r"EasyRead 已启动：(http://127\.0\.0\.1:\d+)", output.read_text(encoding="utf-8"))
+                    match = re.search(r"ResearchReader 已启动：(http://127\.0\.0\.1:\d+)", output.read_text(encoding="utf-8"))
                     if match:
                         url = match[1]
                         break
                     time.sleep(0.1)
                 assert url, "frozen service failed to start"
+                with urllib.request.urlopen(f"{url}/api/library", timeout=10) as response:
+                    token = json.load(response)["token"]
                 with urllib.request.urlopen(url, timeout=10) as response:
-                    assert b"EasyRead" in response.read()
+                    assert b"ResearchReader" in response.read()
                 with urllib.request.urlopen(f"{url}/api/p/{ws.name}/export?format=epub", timeout=20) as response:
                     with zipfile.ZipFile(io.BytesIO(response.read())) as book:
                         assert b'<path' in book.read("OEBPS/math/eq-1.svg"), "Missing EPUB formula outlines"
@@ -88,12 +92,17 @@ def main():
                     if width < 1468:  # the 612 pt source was rendered at 2.4x
                         assert (ws / "pages" / f"w{width}" / "page-001.webp").is_file(), "resizing did not run"
             finally:
-                if os.name == "nt":  # onefile 在 Windows 上是两层进程，只杀外层的话里层还占着 easyread.log，临时目录删不掉
-                    subprocess.run(["taskkill", "/pid", str(proc.pid), "/t", "/f"], capture_output=True)
-                proc.terminate()
-                try:
-                    proc.wait(timeout=10)
-                except subprocess.TimeoutExpired:
+                if proc.poll() is None and url and token:
+                    request = urllib.request.Request(f"{url}/api/shutdown", data=b"{}", headers={"X-Token": token})
+                    try:
+                        with urllib.request.urlopen(request, timeout=5) as response:
+                            response.read()
+                        proc.wait(timeout=10)
+                    except (OSError, subprocess.TimeoutExpired):
+                        pass
+                if proc.poll() is None:
+                    if os.name == "nt":
+                        subprocess.run(["taskkill", "/pid", str(proc.pid), "/t", "/f"], capture_output=True)
                     proc.kill()
                     proc.wait()
         print("PASS: frozen PDF render, text, character coordinates, Web UI, original images at 1000/1200/1400/1600px")

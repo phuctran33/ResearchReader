@@ -23,3 +23,11 @@ ResearchReader bắt đầu từ EasyRead 1.5.3 (`16dc142`). Mã nguồn gốc m
 - Cần kiểm soát tài liệu không đáng tin, đường thực thi, công cụ Codex, nội dung lỗi, navigation/IPC trong Electron và thao tác thay đổi trạng thái qua HTTP loopback.
 - Bản fork cần ID cài đặt, dữ liệu và nguồn cập nhật riêng để tránh dùng nhầm bản phát hành EasyRead.
 - Nội dung gửi cho Codex ra khỏi máy dù thư viện và kết quả nằm cục bộ. Thông báo cần hiển thị trước các tác vụ AI.
+
+## Luồng xử lý trong ResearchReader
+
+Luồng import vẫn dùng thư viện và bộ xử lý PDF của EasyRead. Với tác vụ AI, lớp dịch hoặc chat xây ngữ cảnh từ workspace rồi gọi `engines/codex_cli.py`. Adapter kiểm tra capability, tạo thư mục tạm, gửi ngữ cảnh và nhận JSONL. `translate/` chuyển dữ liệu hợp lệ vào workspace. `chat/` giữ hội thoại riêng và reader có thể lưu câu trả lời vào ghi chú.
+
+Mục glossary chỉnh tay được ghi cùng `paper.json` qua khóa sẵn có. Bộ chuẩn hóa thuật ngữ đối chiếu với nguyên văn của khối và loại phần công thức, code, URL khỏi phép thay thế. Các chỉnh sửa và ghi chú của người đọc tiếp tục dùng `reader.json`.
+
+Electron có ID riêng và chỉ điều hướng renderer chính trong origin backend. Quy trình đóng gói Windows tạo backend đông cứng bằng PyInstaller và installer x64 bằng NSIS. [Cấu hình bảo mật](SECURITY.md) · [Kiểm thử](VERIFICATION.md)

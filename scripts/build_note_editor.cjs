@@ -20,7 +20,7 @@ async function build() {
     } }],
   });
   const uses = ['styles/_variables.scss', 'styles/_keyframe-animations.scss'].map(file => path.join(ui, file));
-  uses.push(...styles);
+  uses.push(...[...styles].sort());
   let css = sass.compileString(uses.map(file => '@use ' + JSON.stringify(path.relative(ui, file)) + ';').join('\n'), { loadPaths: [ui], style: 'compressed', logger: sass.Logger.silent }).css;
   // 官网主题变量与当前阅读页的深色模式共用；不改变页面排版。
   css = css.replace(/:root\{([^{}]*)\}/g, (_, body) => ':root{' + body.split(';').filter(value => value.trim().startsWith('--')).join(';') + '}')

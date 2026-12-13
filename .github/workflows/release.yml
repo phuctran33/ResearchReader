@@ -22,24 +22,34 @@ jobs:
         include:
           - name: Windows
             os: windows-latest
+            python: "3.11"
           - name: macOS
             os: macos-latest
+            python: "3.12"
           - name: Linux
             os: ubuntu-22.04  # 用老系统打包：24.04 上打的 libpython 要新 glibc，22.04 及更老的机器打不开（AppImage 目录测试就挂在这）
+            python: "3.12"
     steps:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
       - name: Install backend build tools and dependencies
+        if: runner.os != 'Windows'
         run: python -m pip install --upgrade pip pyinstaller .
+      - name: Install locked Windows dependencies
+        if: runner.os == 'Windows'
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-windows.lock
+          python -m pip install --no-deps --no-build-isolation .
       - name: Install JavaScript dependencies
         run: npm ci
       - name: Check candidate version
@@ -71,7 +81,7 @@ jobs:
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: easyread-${{ matrix.name }}
+          name: researchreader-${{ matrix.name }}
           # 只要安装包本身；dist/electron 里还有解包后的程序目录（Mac 的 .app 里有上百个文件）
           path: |
             dist/electron/candidate.json
@@ -80,7 +90,6 @@ jobs:
             dist/electron/*.zip
             dist/electron/*.AppImage
             dist/electron/*.blockmap
-            dist/electron/latest*.yml
           if-no-files-found: error
 
   release:
@@ -111,19 +120,18 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: release-assets
-          pattern: easyread-*
+          pattern: researchreader-*
           run-id: ${{ inputs.candidate_run }}
           github-token: ${{ github.token }}
-      - name: Verify package and updater digests
+      - name: Verify installer digests
         run: |
-          python3 -m pip install --target "$RUNNER_TEMP/candidate-libs" PyYAML==6.0.2
-          PYTHONPATH="$RUNNER_TEMP/candidate-libs" python3 scripts/release_candidate.py verify release-assets --sha "$(git rev-parse HEAD)" --version "${GITHUB_REF_NAME#v}"
+          python3 scripts/release_candidate.py verify release-assets --sha "$(git rev-parse HEAD)" --version "${GITHUB_REF_NAME#v}"
       - name: Publish installers
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           files=()
-          for asset in release-assets/easyread-*/*; do
+          for asset in release-assets/researchreader-*/*; do
             [[ "${asset##*/}" == candidate.json ]] || files+=("$asset")
           done
           gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber

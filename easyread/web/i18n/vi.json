@@ -1,5 +1,12 @@
 {
   "专注": "Tập trung",
+  "侧栏": "Thanh bên",
+  "阅读侧栏": "Thanh bên trình đọc",
+  "已保存": "Đã lưu",
+  "已回到上次读到「{sec}」": "Đã trở lại đoạn đọc gần nhất: {sec}",
+  "已回到上次读到第 {page} 页": "Đã trở lại trang {page}",
+  "已回到上次读到的地方": "Đã trở lại vị trí đọc gần nhất",
+  "回到顶部": "Về đầu bài",
   "原术语": "Thuật ngữ nguồn",
   "新译法": "Cách dịch mới",
   "添加术语": "Thêm thuật ngữ",

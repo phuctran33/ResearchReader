@@ -1,12 +1,12 @@
 // Windows 安装版的数据跟着安装目录走：<安装目录>\data。装到 E 盘，论文库和设置也都在 E 盘。
-// 安装目录写不进去（装在 Program Files 之类）时退回 ~/EasyRead，和以前一样。
-// 1.3.1 及以前的数据在 ~/EasyRead：第一次启动时整份搬过来，核对无误后删掉旧的。
+// 安装目录写不进去（装在 Program Files 之类）时退回 ~/ResearchReader，和以前一样。
+// 1.3.1 及以前的数据在 ~/ResearchReader：第一次启动时整份搬过来，核对无误后删掉旧的。
 // 安装脚本（installer/installer.nsh）在更新和卸载时会留下 data 文件夹。
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-const legacyDir = home => path.join(home || os.homedir(), "EasyRead");
+const legacyDir = home => path.join(home || os.homedir(), "ResearchReader");
 
 function writable(dir) {
   try {
@@ -84,7 +84,8 @@ async function migrate(dir, legacy, log) {
 async function prepare(app, log = () => {}, opts = {}) {
   if (!app.isPackaged || (opts.platform || process.platform) !== "win32") return null;
   // 后端会继承用户指定的目录，不探测安装目录，也不搬动旧文献库。
-  if ((opts.env || process.env).EASYREAD_HOME) return null;
+  const env = opts.env || process.env;
+  if (env.RESEARCHREADER_HOME || env.EASYREAD_HOME) return null;
   const dir = path.join(path.dirname(opts.exe || process.execPath), "data");
   const legacy = legacyDir(opts.home);
   if (!writable(dir)) return null;

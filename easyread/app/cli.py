@@ -97,7 +97,7 @@ def cmd_import(a):
     from ..translate.translate import prepare
     prepare(ws)
     out(f"{'已导入' if fresh else '已重新准备'}：{ws.id}（{ws.root}）")
-    if not a.no_translate:
+    if not a.no_translate and config.load().get("auto_translate"):
         cmd_translate(argparse.Namespace(id=ws.id, pages=None))
 
 
@@ -226,7 +226,7 @@ def main(argv=None):
         sys.stdout = sys.stderr = open(os.devnull, "w", encoding="utf-8")
     else:
         sys.stdout.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(prog="easyread", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(prog="researchreader", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("serve"); p.add_argument("--open", action="store_true"); p.add_argument("--port", type=int)
     p.add_argument("--exit-on-close", action="store_true", help="页面都关了、后台任务做完后自动退出（start.cmd / start.sh 用）")

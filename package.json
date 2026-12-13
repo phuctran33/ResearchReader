@@ -1,8 +1,9 @@
 {
-  "name": "easyread-desktop",
-  "version": "1.5.3",
-  "description": "EasyRead desktop application powered by Electron",
-  "author": "Edwardxlai",
+  "name": "researchreader-desktop",
+  "version": "1.0.0",
+  "description": "Desktop reader for scientific papers in English and Vietnamese",
+  "author": "ResearchReader contributors",
+  "license": "MIT",
   "main": "electron/main.cjs",
   "private": true,
   "overrides": {
@@ -11,11 +12,12 @@
     "katex": "$katex"
   },
   "scripts": {
-    "dev": "electron .",
-    "start": "electron .",
+    "dev": "node scripts/run_desktop.cjs",
+    "start": "node scripts/run_desktop.cjs",
     "build:editor": "node scripts/build_note_editor.cjs",
     "build:backend": "python scripts/build_backend.py",
-    "dist": "npm run build:editor && npm run build:backend && electron-builder --publish never"
+    "dist": "npm run build:editor && npm run build:backend && electron-builder --publish never",
+    "dist:win": "npm run build:editor && .venv\\Scripts\\python.exe scripts/build_backend.py && electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "@floating-ui/react": "^0.27.20",
@@ -43,20 +45,14 @@
     "sass": "^1.106.1"
   },
   "build": {
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "Edwardxlai",
-        "repo": "easyread"
-      }
-    ],
-    "appId": "com.edwardxlai.easyread",
-    "productName": "EasyRead",
+    "publish": null,
+    "appId": "io.researchreader.desktop",
+    "productName": "ResearchReader",
     "protocols": [
       {
-        "name": "EasyRead",
+        "name": "ResearchReader",
         "schemes": [
-          "easyread"
+          "researchreader"
         ]
       }
     ],
@@ -66,7 +62,8 @@
     },
     "files": [
       "electron/**/*",
-      "package.json"
+      "package.json",
+      "LICENSE"
     ],
     "icon": "electron/assets",
     "extraResources": [
@@ -94,7 +91,7 @@
       "allowToChangeInstallationDirectory": true,
       "include": "installer/installer.nsh",
       "createDesktopShortcut": true,
-      "artifactName": "EasyRead-Setup-${version}.exe"
+      "artifactName": "ResearchReader-Setup-${version}.exe"
     },
     "mac": {
       "icon": "electron/assets/icon.png",
@@ -126,7 +123,6 @@
     }
   },
   "dependencies": {
-    "electron-updater": "^6.8.9",
     "parse5-sax-parser": "^8.0.1"
   }
 }

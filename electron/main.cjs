@@ -13,8 +13,8 @@ const desktopTabs = require("./desktop-tabs.cjs");
 const interactiveReader = require("./interactive-reader.cjs");
 const dataDir = require("./data-dir.cjs");
 
-// 窗口缓存等放 %APPDATA%\EasyRead（默认会用 package.json 的 name，叫 easyread-desktop）。
-// 论文和设置不放这里：Windows 安装版放 <安装目录>\data（见 data-dir.cjs），其余平台用 ~/EasyRead。
+// 窗口缓存等放 %APPDATA%\ResearchReader（默认会用 package.json 的 name，叫 easyread-desktop）。
+// 论文和设置不放这里：Windows 安装版放 <安装目录>\data（见 data-dir.cjs），其余平台用 ~/ResearchReader。
 // 环境变量不全（比如从精简环境的脚本里启动）时 getPath("appData") 会直接抛错，
 // 这时按 Electron 自己的默认位置算一份，免得一启动就弹主进程报错框。
 function appDataDir() {
@@ -27,7 +27,7 @@ function appDataDir() {
     return process.env.XDG_CONFIG_HOME || path.join(home, ".config");
   }
 }
-app.setPath("userData", path.join(appDataDir(), "EasyRead"));
+app.setPath("userData", path.join(appDataDir(), "ResearchReader"));
 startup.mark(app, "electron-entry");
 
 // 桌面版自己的几句报错跟系统语言走（界面语言由后端决定，见 easyread/app/i18n.py）
@@ -53,7 +53,7 @@ function backendCommand() {
   if (app.isPackaged) {
     const executable = packagedBackend();
     if (!fs.existsSync(executable)) {
-      throw new Error(isZh() ? `找不到打包后的 EasyRead 后端：${executable}` : `Bundled EasyRead backend not found: ${executable}`);
+      throw new Error(isZh() ? `找不到打包后的 ResearchReader 后端：${executable}` : `Bundled ResearchReader backend not found: ${executable}`);
     }
     return { command: executable, args: ["serve", "--port", "0"], cwd: os.homedir() };
   }
@@ -99,7 +99,7 @@ function startBackend() {
       fn(value);
     };
     const timer = setTimeout(() => {
-      finish(reject, new Error((isZh() ? "EasyRead 后端启动超时。" : "EasyRead backend timed out while starting. ") + output.slice(-500)));
+      finish(reject, new Error((isZh() ? "ResearchReader 后端启动超时。" : "ResearchReader backend timed out while starting. ") + output.slice(-500)));
       stopBackend();
     }, 30000);
 
@@ -112,7 +112,7 @@ function startBackend() {
     });
     backend.stdout.on("data", (chunk) => {
       output = (output + chunk.toString()).slice(-65536);
-      const match = output.match(/EasyRead\s+已启动：\s*(http:\/\/127\.0\.0\.1:\d+)/);
+      const match = output.match(/ResearchReader\s+已启动：\s*(http:\/\/127\.0\.0\.1:\d+)/);
       if (match && !settled) { startup.mark(app, "backend-http-ready"); backendUrl = match[1]; finish(resolve, match[1]); }
     });
     backend.stderr.on("data", (chunk) => {
@@ -120,7 +120,7 @@ function startBackend() {
     });
     backend.once("error", (error) => finish(reject, error));
     backend.once("exit", (code, signal) => {
-      if (!settled) finish(reject, new Error((isZh() ? `EasyRead 后端退出（code=${code}, signal=${signal}）。` : `EasyRead backend exited (code=${code}, signal=${signal}). `) + output.slice(-500)));
+      if (!settled) finish(reject, new Error((isZh() ? `ResearchReader 后端退出（code=${code}, signal=${signal}）。` : `ResearchReader backend exited (code=${code}, signal=${signal}). `) + output.slice(-500)));
       backend = undefined;
       backendReady = undefined;
       backendUrl = undefined;
@@ -248,7 +248,7 @@ function openLink(target) {
   mainWindow.focus();
   desktopTabs.openPaper(mainWindow, target).then(opened => {
     if (!opened && mainWindow) return mainWindow.loadURL(desktopTabs.shellUrl(backendUrl, target));
-  }).catch(error => dialog.showErrorBox("EasyRead", error.message));
+  }).catch(error => dialog.showErrorBox("ResearchReader", error.message));
 }
 
 async function createWindow() {
@@ -312,7 +312,7 @@ async function createWindow() {
       }
       if (!quitting && window === mainWindow) await window.loadURL(target);
     } catch (error) {
-      if (!quitting && window === mainWindow) dialog.showErrorBox("EasyRead", error.message);
+      if (!quitting && window === mainWindow) dialog.showErrorBox("ResearchReader", error.message);
     }
   });
   // A native context menu is separate from the application Edit menu.
@@ -340,7 +340,7 @@ async function createWindow() {
       event.preventDefault();
       if (process.platform === "darwin") {
         savePageState().then(() => { savedForClose = true; openingWindow.close(); })
-          .catch(error => dialog.showErrorBox("EasyRead", error.message));
+          .catch(error => dialog.showErrorBox("ResearchReader", error.message));
       } else app.quit();
     }
   });
@@ -360,11 +360,11 @@ async function createWindow() {
   } catch (error) {
     if (mainWindow !== openingWindow || quitting) return;
     startup.mark(app, "startup-failed");
-    dialog.showErrorBox(isZh() ? "EasyRead 启动失败" : "EasyRead failed to start", error.message);
+    dialog.showErrorBox(isZh() ? "ResearchReader 启动失败" : "ResearchReader failed to start", error.message);
     app.quit();
   } finally {
     windowOpening = false;
-    // 加载文献库期间又点了 easyread:// 链接，openLink 只记下了它，这里补开
+    // 加载文献库期间又点了 researchreader:// 链接，openLink 只记下了它，这里补开
     if (pendingOpen && mainWindow === openingWindow && !quitting) openLink(pendingOpen);
   }
 }
@@ -396,7 +396,7 @@ if (!app.requestSingleInstanceLock()) {
     if (!backend) return;
     event.preventDefault();
     savePageState().then(() => stopBackendGracefully().catch(stopBackend)).then(() => app.quit())
-      .catch(error => { quitting = false; dialog.showErrorBox("EasyRead", error.message); });
+      .catch(error => { quitting = false; dialog.showErrorBox("ResearchReader", error.message); });
   });
   app.on("window-all-closed", () => {
     if (process.platform !== "darwin") app.quit();

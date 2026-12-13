@@ -1,23 +1,55 @@
-# EasyRead
+# ResearchReader
 
-让你更舒服地读论文。导入 PDF，第一段译好就能开始读。遇到难句，展开原文或对照 PDF，在段落旁划线、记笔记、问 AI。也可以直接读英文原文。
+Ứng dụng Windows để đọc paper khoa học, đối chiếu PDF với bản dịch tiếng Việt, hỏi AI và lưu ghi chú theo đoạn. ResearchReader dùng lại pipeline PDF, thư viện và trình đọc của [EasyRead](https://github.com/Edwardxlai/easyread).
 
-[下载桌面版](https://github.com/Edwardxlai/easyread/releases/latest) · [在线试读](https://edwardxlai.github.io/easyread/demo/) · [项目主页](https://edwardxlai.github.io/easyread/) · [English](README.en.md)
+[English documentation](README.en.md)
 
-![译文与 PDF 原页对照](docs/images/pages.jpg)
+## Cài đặt trên Windows
 
-## 安装
+Mở `ResearchReader-Setup-1.0.0.exe` trong `dist/electron` sau khi build. Nếu dùng tính năng AI, cài [Codex CLI chính thức](https://learn.chatgpt.com/docs/developer-commands?surface=cli), đăng nhập bằng ChatGPT rồi kiểm tra trạng thái trong **Cài đặt → Mô hình**. Bản Codex CLI dùng tài khoản hiện có và không yêu cầu nhập API key trong ResearchReader.
 
-从上方下载 Windows 安装程序（`.exe`）、Apple 芯片 Mac 安装包（`.dmg`）或 Linux 应用（`.AppImage`）。首次打开遇到系统提示时，见[分平台安装说明](docs/guide.md#安装)。
+```powershell
+codex --version
+codex login
+codex login status
+```
 
-<a id="run-from-source"></a>
+ResearchReader kiểm tra các tùy chọn bảo mật trên bản CLI tại máy. Bản đã kiểm thử là `0.177.4`. Khi dùng Codex, ứng dụng gửi nội dung và ảnh trang cần cho yêu cầu tới OpenAI. PDF, ghi chú và bản dịch lưu trong thư viện cục bộ. [Bảo mật và dữ liệu](docs/SECURITY.md)
 
-也可以用 Python 3.10+ 从源码启动。Windows 双击 `start.cmd`，macOS 或 Linux 运行 `./start.sh`。
+## Đọc paper đầu tiên
 
-## 读第一篇论文
+1. Kéo PDF vào thư viện hoặc chọn **Nhập bài báo**. Mặc định ứng dụng chuẩn bị bản PDF cục bộ.
+2. Mở bài báo rồi chọn **Dịch sang Tiếng Việt**. Có thể chọn phạm vi trang. Dùng nút **Tạm dừng dịch** trong thư viện và **Tiếp tục dịch các trang còn lại** trong reader. Các trang đã hoàn tất được lưu lại và dùng khi tiếp tục.
+3. Chọn **Song ngữ** để đối chiếu văn bản. Mở **Thanh bên → Trang PDF gốc** để xem trang, hình, bảng và công thức theo vị trí đọc. **Tập trung** thu gọn các khung phụ.
+4. Chọn văn bản để dịch, tô sáng, viết ghi chú hoặc hỏi AI. Khi hỏi cả bài, ResearchReader gửi các đoạn nguồn trong giới hạn ngữ cảnh. Đối chiếu số trang và các nhận định với PDF trước khi trích dẫn.
+5. Trong mục **Thuật ngữ**, thêm cách dịch hoặc sửa mục đã có. Khi tiếng Anh trong khối xác định được nghĩa tương ứng, ResearchReader cập nhật bản dịch trong khối đó. Dùng **Lưu vào ghi chú bài báo** ở câu trả lời AI và **Xuất ghi chú** trong reader để lấy Markdown.
 
-1. 把 PDF 拖进文献库，输入 arXiv 编号，或粘贴博客链接。选择目标语言，也可以直接读原文。
-2. 要翻译或提问时，在设置中选择已登录的受支持 CLI，或配置模型 API。文献库存放在本机，翻译和提问会把相关内容交给所选模型处理。
-3. 在侧栏并排看 PDF、写笔记。想找以前读过的内容，在文献库点「全库问 AI」，从回答中的引文回到原段落。
+Đổi giao diện English hoặc Tiếng Việt bằng nút ngôn ngữ trên thư viện. Bảng tiếng Việt bao phủ các luồng chính. Các chuỗi chưa dịch dùng tiếng Anh.
 
-[完整使用指南](docs/guide.md) · [贡献指南](CONTRIBUTING.md) · [版本记录](CHANGELOG.md) · [贡献者](docs/guide.md#贡献者) · [MIT 许可及演示论文署名](docs/guide.md#许可)
+## Chạy và build từ mã nguồn
+
+Dùng CPython 3.11 x64 và Node.js 24. Từ PowerShell ở thư mục dự án, chạy các lệnh sau.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements-windows.lock
+.\.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation -e .
+npm.cmd ci
+npm.cmd run dev
+```
+
+Chạy giao diện qua trình duyệt cục bộ bằng `.\.venv\Scripts\python.exe -m easyread serve --open`. Chạy test và tạo installer bằng các lệnh sau.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover tests
+node --test tests/web/test_*.cjs tests/desktop/test_*.cjs
+npm.cmd run dist:win
+.\.venv\Scripts\python.exe scripts/smoke_backend.py
+```
+
+Bộ cài được ghi vào `dist/electron`. Bản build cục bộ có thể không có chữ ký nhà phát hành. Bản cài ưu tiên thư mục `data` cạnh executable nếu ghi được, và dùng `~/ResearchReader` khi thư mục cài đặt chỉ đọc. Có thể đặt `RESEARCHREADER_HOME` để chọn thư mục dữ liệu khác.
+
+Xem [kiến trúc](docs/ARCHITECTURE.md), [kế hoạch](docs/IMPLEMENTATION_PLAN.md), [tiến độ](docs/PROGRESS.md) và [kết quả kiểm thử](docs/VERIFICATION.md).
+
+Giấy phép MIT. ResearchReader giữ thông báo bản quyền EasyRead của LiangXiLin trong [LICENSE](LICENSE).

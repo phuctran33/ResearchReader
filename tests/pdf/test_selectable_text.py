@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from easyread.pdf.selectable_text import page_file
-from scripts.smoke_backend import probe_pdf
+from scripts.smoke_backend import PROBE_TEXT, probe_pdf
 
 
 class SelectableTextTest(unittest.TestCase):
@@ -20,7 +20,7 @@ class SelectableTextTest(unittest.TestCase):
     def test_spaces_survive_and_cache_is_reused(self):
         cache = page_file(self.root, self.source, 1)
         rows = json.loads(cache.read_text(encoding="utf-8"))
-        self.assertIn("EasyRead packaging smoke test.", "".join(row[0] for row in rows))
+        self.assertIn(PROBE_TEXT, "".join(row[0] for row in rows))
         self.assertTrue(any(row[0] == " " for row in rows))
         with patch("easyread.pdf.selectable_text.open_pdf", side_effect=AssertionError("cache missed")):
             self.assertEqual(page_file(self.root, self.source, 1), cache)
@@ -30,7 +30,7 @@ class SelectableTextTest(unittest.TestCase):
         self.source.write_bytes(probe_pdf().replace(b"packaging", b"selection"))
         page_file(self.root, self.source, 1)
         rows = json.loads(cache.read_text(encoding="utf-8"))
-        self.assertIn("EasyRead selection smoke test.", "".join(row[0] for row in rows))
+        self.assertIn(PROBE_TEXT.replace("packaging", "selection"), "".join(row[0] for row in rows))
 
     def test_invalid_page_does_not_write_cache(self):
         with self.assertRaises(ValueError):

@@ -2,7 +2,7 @@
 // 桌面版只做转发：交给后端的 /open，由后端按指纹找论文。
 const { URL } = require("url");
 
-const SCHEME = "easyread";
+const SCHEME = "researchreader";
 
 // 只放行 open 和已知参数，别的链接一律忽略，不把任意内容带进后端地址
 function openPath(link) {

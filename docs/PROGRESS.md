@@ -32,3 +32,9 @@
 - Mở và đọc bốn PDF công khai trên Electron Windows, xác minh tệp chữ của từng paper, chế độ tập trung, glossary, ghi chú qua lần tải lại và xuất Markdown.
 - Dịch hoàn chỉnh trang 1 của DPO bằng Codex đã đăng nhập. Tệp `paper.json` ghi `target=vi` và đánh dấu trang 1 đã dịch.
 - Đã nâng pip/setuptools, khóa Python cho CPython 3.11 Windows x64, nâng KaTeX của reader và vá các dependency npm có advisory mức cao và nghiêm trọng. Ghi chi tiết và giới hạn trong [VERIFICATION.md](VERIFICATION.md).
+
+## Phase 6 · Bộ cài Windows
+
+- Đóng gói PyInstaller và NSIS thành `ResearchReader-Setup-1.0.0.exe` cho Windows x64. Tách tên ứng dụng, thư mục cấu hình và deep link khỏi EasyRead. Giữ thông báo MIT trong source và gói desktop.
+- Bản backend đóng gói qua smoke test import PDF, đọc tọa độ, tạo ảnh gốc và xuất công thức trong EPUB. Bản desktop đóng gói đã mở bốn PDF và kiểm tra zoom, chuyển trang, đối chiếu song ngữ, glossary và ghi chú.
+- Kiểm tra AI Assistant trực tiếp trên đoạn tóm tắt DPO. Câu trả lời tiếng Việt dẫn trang 1 PDF. Thêm hướng dẫn cài đặt, chạy, bảo mật và build bằng tiếng Việt và tiếng Anh.

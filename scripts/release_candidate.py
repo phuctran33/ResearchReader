@@ -1,17 +1,14 @@
 """Record and verify the three native installer sets for a single release."""
 import argparse
-import base64
 import hashlib
 import json
 from pathlib import Path
-from urllib.parse import unquote
 
 MANIFEST = "candidate.json"
 ASSETS = {
-    "Windows": ["EasyRead-Setup-{v}.exe", "EasyRead-Setup-{v}.exe.blockmap", "latest.yml"],
-    "macOS": ["EasyRead-{v}-arm64.dmg", "EasyRead-{v}-arm64.dmg.blockmap",
-              "EasyRead-{v}-arm64-mac.zip", "EasyRead-{v}-arm64-mac.zip.blockmap", "latest-mac.yml"],
-    "Linux": ["EasyRead-{v}.AppImage", "latest-linux.yml"],
+    "Windows": ["ResearchReader-Setup-{v}.exe"],
+    "macOS": ["ResearchReader-{v}-arm64.dmg", "ResearchReader-{v}-arm64-mac.zip"],
+    "Linux": ["ResearchReader-{v}.AppImage"],
 }
 
 
@@ -25,36 +22,18 @@ def digest(path, algorithm):
 
 def record(folder, platform, sha, version):
     names = [name.format(v=version) for name in ASSETS[platform]]
+    names += [name + ".blockmap" for name in names if (folder / (name + ".blockmap")).is_file()]
     return {"sha": sha, "version": version, "platform": platform,
             "sha256": {name: digest(folder / name, "sha256").hexdigest() for name in names}}
 
 
 def verify(folder, platform, sha, version):
-    import yaml
-
     expected = record(folder, platform, sha, version)
     if json.loads((folder / MANIFEST).read_text(encoding="utf-8")) != expected:
         raise ValueError(f"{platform}: candidate manifest mismatch")
     assets = set(expected["sha256"])
     if {p.name for p in folder.iterdir()} != assets | {MANIFEST}:
         raise ValueError(f"{platform}: unexpected release artifact")
-    index = next(name for name in assets if name.endswith(".yml"))
-    metadata = yaml.safe_load((folder / index).read_text(encoding="utf-8"))
-    installers = {name for name in assets if not name.endswith((".blockmap", ".yml"))}
-    listed = {unquote(entry["url"]) for entry in metadata["files"]}
-    # The Mac updater may index only the zip; the dmg is independently hashed.
-    updatable = {name for name in installers if not name.endswith(".dmg")}
-    if (metadata["version"] != version or not updatable <= listed <= installers
-            or unquote(metadata["path"]) not in listed):
-        raise ValueError(f"{platform}: invalid update index")
-    for entry in metadata["files"]:
-        name = unquote(entry["url"])
-        path = folder / name
-        checksum = base64.b64encode(digest(path, "sha512").digest()).decode()
-        if checksum != entry["sha512"] or path.stat().st_size != entry["size"]:
-            raise ValueError(f"{name}: invalid update size or SHA512")
-        if name == unquote(metadata["path"]) and checksum != metadata["sha512"]:
-            raise ValueError(f"{name}: invalid default update checksum")
 
 
 def main():
@@ -72,7 +51,7 @@ def main():
         (args.folder / MANIFEST).write_text(json.dumps(data, indent=2), encoding="utf-8")
     else:
         for platform in ASSETS:
-            verify(args.folder / ("easyread-" + platform), platform, args.sha, args.version)
+            verify(args.folder / ("researchreader-" + platform), platform, args.sha, args.version)
 
 
 if __name__ == "__main__":

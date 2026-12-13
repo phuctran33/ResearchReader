@@ -1,29 +1,25 @@
 @echo off
-rem EasyRead launcher for Windows. First run creates .venv and installs; later runs just start.
+rem ResearchReader source launcher for Windows.
 setlocal
 cd /d "%~dp0"
 set PYTHONUTF8=1
-if exist ".venv\Scripts\pythonw.exe" goto run
+if exist ".venv\Scripts\researchreader.exe" goto run
 
-echo Setting up EasyRead (first run only, about a minute)...
-where uv >nul 2>nul
-if %errorlevel%==0 (
-  uv venv .venv --python 3.12 || goto fail
-  uv pip install --python .venv\Scripts\python.exe -e . || goto fail
-  goto run
+echo Setting up ResearchReader...
+if not exist ".venv\Scripts\python.exe" (
+  py -3.11 -m venv .venv || goto nopython
 )
-where py >nul 2>nul
-if %errorlevel%==0 ( py -3 -m venv .venv ) else ( python -m venv .venv )
-if not exist ".venv\Scripts\python.exe" goto nopython
-".venv\Scripts\python.exe" -m pip install -q -e . || goto fail
+".venv\Scripts\python.exe" -m pip install --upgrade pip || goto fail
+".venv\Scripts\python.exe" -m pip install -r requirements-windows.lock || goto fail
+".venv\Scripts\python.exe" -m pip install --no-deps --no-build-isolation -e . || goto fail
 
 :run
-start "" ".venv\Scripts\pythonw.exe" -m easyread serve --open --exit-on-close
+start "ResearchReader" ".venv\Scripts\pythonw.exe" -m easyread serve --open --exit-on-close
 exit /b 0
 
 :nopython
 echo.
-echo Python 3.10 or newer is required. Download it from https://www.python.org/downloads/
+echo Install CPython 3.11 x64 from https://www.python.org/downloads/ with the Python launcher.
 echo (tick "Add python.exe to PATH" during install), then double-click start.cmd again.
 pause
 exit /b 1

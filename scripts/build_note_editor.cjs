@@ -46,5 +46,14 @@ async function build() {
   });
   licenses.push('Tiptap UI Components\nhttps://github.com/ueberdosis/tiptap-ui-components\n\n' + fs.readFileSync(path.join(ui, 'LICENSE'), 'utf8'));
   fs.writeFileSync(path.resolve(__dirname, '../easyread/web/vendor/note-libraries.LICENSE.txt'), licenses.join('\n\n---\n\n').replace(/\r\n/g, '\n'));
+  const katex = path.dirname(require.resolve('katex/package.json'));
+  const katexVendor = path.resolve(__dirname, '../easyread/web/vendor/katex');
+  for (const file of ['katex.min.js', 'katex.min.css', 'contrib/copy-tex.min.js']) {
+    fs.copyFileSync(path.join(katex, 'dist', file), path.join(katexVendor, file));
+  }
+  for (const name of fs.readdirSync(path.join(katex, 'dist/fonts')).filter(name => name.endsWith('.woff2'))) {
+    fs.copyFileSync(path.join(katex, 'dist/fonts', name), path.join(katexVendor, 'fonts', name));
+  }
+  fs.copyFileSync(path.join(katex, 'LICENSE'), path.join(katexVendor, 'LICENSE'));
 }
 build().catch(error => { console.error(error); process.exitCode = 1; });

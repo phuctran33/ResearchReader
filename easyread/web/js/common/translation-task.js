@@ -37,7 +37,8 @@
   };
 
   PR.startTranslation = async function (id, body = {}, options = {}) {
-    const extra = await PR.translationDialog(options);
+    const disclosure = PR.t("使用 Codex 时，请求所需的论文内容会发送给 OpenAI。");
+    const extra = await PR.translationDialog({ ...options, body: [options.body, disclosure].filter(Boolean).join("\n") });
     if (extra === null) return false;
     await PR.api('/api/p/' + id + '/translate', {method:'POST', body:{...body, translation_extra:extra}});
     return true;

@@ -61,7 +61,10 @@ class Handler(BaseHTTPRequestHandler):
         port = self.server.server_port
         host = self.headers.get("Host", "")
         origin = self.headers.get("Origin")
-        if host in (f"127.0.0.1:{port}", f"localhost:{port}") and origin in (None, f"http://{host}"):
+        addresses = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        if port == 80:
+            addresses.update(("127.0.0.1", "localhost"))
+        if host in addresses and origin in (None, f"http://{host}"):
             return True
         self.close_connection = True
         self._json(403, {"error": "unexpected host or origin"})

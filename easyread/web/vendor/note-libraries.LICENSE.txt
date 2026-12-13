@@ -2468,7 +2468,7 @@ SOFTWARE.
 
 ---
 
-markmap-view 0.18.12
+markmap-view 0.18.13
 
 MIT License
 

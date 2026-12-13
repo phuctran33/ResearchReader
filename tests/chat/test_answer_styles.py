@@ -68,8 +68,10 @@ class AnswerStyleTest(unittest.TestCase):
                     for fact in ("A test condition.", "Test results", "2%", "A final limitation."):
                         self.assertIn(fact, text)
                     self.assertIn("不限制可参考的论文范围", text)
-                    if engine in ("claude", "codex"):
+                    if engine == "claude":
                         self.assertIn("paper.json", text)
+                    elif engine == "codex":
+                        self.assertNotIn("paper.json", text)
 
     def test_xray_mode_reconstructs_and_checks_instead_of_summarizing(self):
         messages = [{"role": "assistant", "content": "Previous answer in English."}, {"role": "user", "content": "这个设计为什么长这样"}]

@@ -25,3 +25,10 @@
 - Thêm chế độ tập trung và nhận diện ResearchReader với hai bảng màu. Giữ layout đối chiếu của reader.
 - Glossary cho thêm và chỉnh thuật ngữ theo tài liệu. Cập nhật bản dịch khi đối chiếu được thuật ngữ nguồn, giữ công thức, code và lựa chọn dịch thủ công trước đó.
 - Chat có thể dùng văn bản trích xuất cả khi chưa dịch PDF, lưu câu trả lời vào ghi chú và hủy yêu cầu đang chờ khi kết nối đóng.
+- Test Phase 4 đạt 41 bài Python tập trung và 328 bài JavaScript.
+
+## Phase 5 · Kiểm thử Windows và dependency
+
+- Mở và đọc bốn PDF công khai trên Electron Windows, xác minh tệp chữ của từng paper, chế độ tập trung, glossary, ghi chú qua lần tải lại và xuất Markdown.
+- Dịch hoàn chỉnh trang 1 của DPO bằng Codex đã đăng nhập. Tệp `paper.json` ghi `target=vi` và đánh dấu trang 1 đã dịch.
+- Đã nâng pip/setuptools, khóa Python cho CPython 3.11 Windows x64, nâng KaTeX của reader và vá các dependency npm có advisory mức cao và nghiêm trọng. Ghi chi tiết và giới hạn trong [VERIFICATION.md](VERIFICATION.md).

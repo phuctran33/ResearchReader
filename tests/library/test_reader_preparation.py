@@ -50,6 +50,8 @@ class PreparationTest(unittest.TestCase):
 
     def test_cancelled_read_does_not_send_a_second_error_response(self):
         handler = object.__new__(server.Handler)
+        handler.server = SimpleNamespace(server_port=8765)
+        handler.headers = {"Host": "127.0.0.1:8765"}
         handler.app = SimpleNamespace(location=SimpleNamespace(request=lambda *args: nullcontext()))
         handler.command, handler.path = "GET", "/api/library"
         with patch.object(handler, "_get", side_effect=ConnectionAbortedError()), \

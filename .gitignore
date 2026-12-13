@@ -1,6 +1,7 @@
 .venv/
 .DS_Store
 node_modules/
+/.npm-cache/
 __pycache__/
 *.pyc
 /library/

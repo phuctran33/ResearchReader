@@ -5,6 +5,11 @@
   "author": "Edwardxlai",
   "main": "electron/main.cjs",
   "private": true,
+  "overrides": {
+    "tar": "8.1.8",
+    "css-what": "8.1.0",
+    "katex": "$katex"
+  },
   "scripts": {
     "dev": "electron .",
     "start": "electron .",
@@ -29,6 +34,7 @@
     "electron-builder": "^26.15.3",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.3",
+    "katex": "0.19.1",
     "markdown-it": "^14.3.3",
     "markmap-lib": "^0.18.12",
     "markmap-view": "^0.18.12",

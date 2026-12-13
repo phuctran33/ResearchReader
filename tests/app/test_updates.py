@@ -13,6 +13,7 @@ class UpdatesTest(unittest.TestCase):
         self.patches = [mock.patch.object(config, "HOME", self.home), mock.patch.object(config, "CONFIG_PATH", self.home / "config.json")]
         for p in self.patches:
             p.start()
+        config.save({"check_updates": True})
         self.calls = 0
 
     def tearDown(self):

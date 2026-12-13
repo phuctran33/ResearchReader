@@ -44,6 +44,13 @@ body { font-size: 15px; }
 #paper { grid-column: 2; min-width: 0; font-family: var(--reader-zh); line-height: var(--lh); letter-spacing: .012em; font-variant-numeric: lining-nums; }
 #paper.landing { visibility: hidden; }  /* 回到上次读到的地方期间先不显示正文 */
 #margin { grid-column: 4; position: relative; font-size: 15px; }
+body.reader-focus #stage {
+  width: min(100%, calc(var(--measure) + 2 * var(--gutter)));
+  grid-template-columns: minmax(12px, var(--gutter)) minmax(0, var(--measure)) minmax(12px, var(--gutter));
+  margin-inline: auto;
+}
+body.reader-focus :is(#readerDock, #margin, #bar [data-act="dock"], #bar [data-act="drawer"], #bar .save-state) { display: none; }
+#bar [data-act="focus"][aria-pressed="true"] { background: var(--accent-soft-2); color: var(--accent); }
 :root[data-theme="dark"] #paper { font-weight: 330; }
 :root[data-theme="dark"] #paper :is(h1, h2, h3, strong, th, .label) { font-weight: 600; }
 body.font-sans #paper { font-family: var(--reader-zh); letter-spacing: .01em; }

@@ -14,7 +14,35 @@ def merge_glossary(paper: dict, incoming) -> None:
     have = set()
     glossary = []
     for entry in valid_entries(paper.get("glossary")) + valid_entries(incoming):
-        if entry["en"] not in have:
+        key = " ".join(entry["en"].casefold().split())
+        if key not in have:
             glossary.append(entry)
-            have.add(entry["en"])
+            have.add(key)
     paper["glossary"] = glossary
+
+
+def save(ws, body: dict) -> dict:
+    """Save the preferred term and update only context-matched translator text."""
+    from ..app.i18n import tr
+    from ..translate import terms
+
+    source, target = body.get("en"), body.get("zh")
+    if any(not isinstance(value, str) or not value.strip() or len(value) > 240 or "\n" in value
+           for value in (source, target)):
+        raise ValueError(tr("请输入有效的原术语和译法"))
+    source, target = source.strip(), target.strip()
+
+    def apply(paper):
+        entries = valid_entries(paper.get("glossary"))
+        key = " ".join(source.casefold().split())
+        row = next((entry for entry in entries if " ".join(entry["en"].casefold().split()) == key), None)
+        if row is None:
+            entries.append({"en": source, "zh": target})
+        elif row["zh"] != target:
+            previous = dict(row)
+            row["zh"] = target
+            terms.unify(entries, {"blocks": paper.get("blocks", []), "glossary": [previous]})
+        paper["glossary"] = entries
+        return {"glossary": entries}
+
+    return ws.update("paper", apply)

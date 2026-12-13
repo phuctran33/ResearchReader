@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from ..chat import chat_store
-from ..library import paperdata
+from ..library import glossary, paperdata
 from ..library.reader_files import reveal
 from ..translate import translate_api
 from ..app.i18n import tr
@@ -26,6 +26,8 @@ def post(app, ws, parts: list[str], body: dict):
     if action == "translate-selection":
         from ..translate.selection import translate
         return translate(ws, body)
+    if action == "glossary":
+        return glossary.save(ws, body)
     if action == "chat-export":
         from ..export.chat_markdown import export
         return export(ws, body)

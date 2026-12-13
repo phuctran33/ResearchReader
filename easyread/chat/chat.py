@@ -87,11 +87,25 @@ def _paper_context(ws: Workspace) -> str:
     paper = ws.load("paper")
     blocks = paper.get("blocks", [])
     parts = []
+    represented = set()
     for b in blocks:
         text = _source_text(b)
         if text:
             page = f"第 {b['page']} 页" if b.get("page") else ""  # i18n-ok
             parts.append(f"[{b.get('id', '')}] {page}\n{text}")
+            represented.add(b.get("page"))
+    raw_pages = [p["n"] for p in paper.get("meta", {}).get("pages", [])
+                 if type(p.get("n")) is int and p["n"] not in represented]
+    limit = max(100, min(3200, PAPER_BUDGET // max(1, len(raw_pages))))
+    for page in raw_pages:
+        path = ws.root / "extract" / f"page-{page:03d}.txt"
+        try:
+            with path.open(encoding="utf-8", errors="replace") as source:
+                excerpt = source.read(limit).strip()
+        except OSError:
+            continue
+        if excerpt:
+            parts.append(f"[PDF page {page} · extracted text]\n{excerpt}")
     if not parts:
         return "论文正文尚未提供；只能依据摘要、引用和当前段落回答。"  # i18n-ok
     complete = sum(map(len, parts)) + 2 * (len(parts) - 1) <= PAPER_BUDGET
@@ -185,7 +199,7 @@ def prompt(ws: Workspace, messages: list[dict], anchor: str | None, quote: str, 
     ask = history[-1]["content"] if history else ""
     tool = ("需要看全文时，用 Read 工具读当前目录的 paper.json（blocks 里是译文和原文）；读者的全部标记在 reader.json 的 notes 里。\n"  # i18n-ok
             if engine == "claude" else "")
-    if engine in engines.CLI_ENGINES and engine != "claude":
+    if engine in engines.CLI_ENGINES and engine not in ("claude", "codex"):
         tool = "需要看全文或节选中省略的内容时，可以只读当前目录的 paper.json（blocks 里是译文和原文）；读者的全部标记在 reader.json 的 notes 里。\n"  # i18n-ok
     if custom_prompt:
         style = "本次按读者设定的回答要求作答：\n" + custom_prompt + "\n\n"  # i18n-ok

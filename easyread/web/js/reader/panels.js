@@ -134,6 +134,15 @@
   };
   PR.$('[data-act="drawer"]').innerHTML = PR.icon("menu");
   PR.$('[data-act="dock"]').innerHTML = PR.icon("page", "sm") + "<span>" + PR.t("侧栏") + "</span>";
+  const focusButton = PR.$('[data-act="focus"]');
+  function setFocus(on) {
+    body.classList.toggle("reader-focus", on);
+    focusButton.setAttribute("aria-pressed", String(on));
+    if (on) PR.toggleDrawer(false);
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && body.classList.contains("reader-focus")) setFocus(false);
+  });
   PR.applyFeatures = function () {
     PR.syncDockFeatures?.();
   };
@@ -147,6 +156,7 @@
     const act = a.dataset.act;
     if (act === "drawer") PR.toggleDrawer();
     if (act === "dock") PR.toggleDock();
+    if (act === "focus") setFocus(!body.classList.contains("reader-focus"));
     if (act === "settings") { PR.renderSettings(); PR.$("#settings").classList.toggle("open"); }
   });
   document.addEventListener("mousedown", (e) => {
@@ -237,8 +247,10 @@
   }
   function termsHtml() {
     const g = S.paper.glossary || [];
-    return '<p class="hint" style="margin:0 0 10px">' + PR.t("译法不合心意？改右边的译法，再点“替换”，会把正文里的旧译法换成新的（记为你的修改，公式不动，随时可在段落右键“恢复译者稿”）。") + "</p>" +
-      (g.length ? '<table class="terms-t">' + g.map((t, i) => "<tr><td>" + PR.esc(t.en) + '</td><td><input class="input term-in" data-i="' + i + '" value="' + PR.esc(t.zh) + '"></td><td><button class="btn sm line" data-term="' + i + '">' + PR.t("替换") + "</button></td></tr>").join("") + "</table>" : '<p class="hint">' + PR.t("这篇论文还没有术语表。") + "</p>") +
+    const online = PR.store.mode === "server";
+    const saveLabel = online ? PR.t("保存") : PR.t("替换");
+    const form = online ? '<div class="term-entry"><input class="input" id="termSource" maxlength="240" aria-label="' + PR.t("原术语") + '" placeholder="' + PR.t("原术语") + '"><input class="input" id="termTarget" maxlength="240" aria-label="' + PR.t("新译法") + '" placeholder="' + PR.t("新译法") + '"><button class="btn sm line" data-term="new">' + PR.t("添加术语") + '</button></div>' : '';
+    return (g.length ? '<table class="terms-t">' + g.map((t, i) => "<tr><td>" + PR.esc(t.en) + '</td><td><input class="input term-in" data-i="' + i + '" aria-label="' + PR.t("新译法") + '" value="' + PR.esc(t.zh) + '"></td><td><button class="btn sm line" data-term="' + i + '">' + saveLabel + "</button></td></tr>").join("") + "</table>" : '<p class="hint">' + PR.t("这篇论文还没有术语表。") + "</p>") + form +
       '<div class="term-free"><div class="hint" style="margin:14px 0 6px">' + PR.t("任意替换") + '</div><div style="display:flex;gap:6px"><input class="input" id="tFrom" placeholder="' + PR.t("原译法") + '"><input class="input" id="tTo" placeholder="' + PR.t("新译法") + '"><button class="btn sm line" data-term="free">' + PR.t("替换") + "</button></div></div>";
   }
   function aboutHtml() {
@@ -263,13 +275,28 @@
         : "<p>" + PR.t("快捷键已关闭。") + "</p>") +
       '<button class="btn sm line" data-x="keys">' + PR.t("设置快捷键和功能") + "</button></div>";
   }
-  PR.$("#drawer").addEventListener("click", (e) => {
+  PR.$("#drawer").addEventListener("click", async (e) => {
     const go = e.target.closest("[data-go]");
     if (go) { e.preventDefault(); PR.toggleDrawer(false); PR.jumpTo("b-" + go.dataset.go); return; }
     const og = e.target.closest("[data-go-orig]");
     if (og) { e.preventDefault(); PR.toggleDrawer(false); PR.jumpTo("orig-" + og.dataset.goOrig); return; }
     const t = e.target.closest("[data-term]");
     if (t) {
+      if (t.dataset.term !== "free" && PR.store.mode === "server") {
+        const adding = t.dataset.term === "new";
+        const en = adding ? PR.$("#termSource").value : S.paper.glossary[+t.dataset.term].en;
+        const zh = adding ? PR.$("#termTarget").value : PR.$('.term-in[data-i="' + t.dataset.term + '"]').value;
+        t.disabled = true;
+        try {
+          await PR.api('/api/p/' + PR.pid + '/glossary', {method: 'POST', body: {en, zh}});
+          await PR.poll();
+          PR.renderDrawer(true);
+          PR.toast(PR.t("术语已保存"));
+        } catch (error) {
+          PR.toast(PR.t("保存失败：{msg}", {msg: PR.esc(error.message)}));
+        } finally { t.disabled = false; }
+        return;
+      }
       let from, to;
       if (t.dataset.term === "free") { from = PR.$("#tFrom").value.trim(); to = PR.$("#tTo").value.trim(); }
       else { const g = S.paper.glossary[+t.dataset.term]; from = g.zh; to = PR.$('.term-in[data-i="' + t.dataset.term + '"]').value.trim(); }

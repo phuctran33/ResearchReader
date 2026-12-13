@@ -17,7 +17,7 @@ import re
 from ..engines import engines
 from . import codeblocks, langs, prompts, sentences
 from ..app.i18n import tr
-from .terms import _MATH, _mentions, _swap, mentions_count, occurrences
+from .terms import _PROTECTED, _mentions, _swap, mentions_count, occurrences
 
 LIMIT = 60          # 一次最多检查几段
 _PAREN = re.compile(r"[（(].*?[）)]")  # i18n-ok
@@ -37,7 +37,7 @@ def _fields(b: dict):
 
 
 def _plain(zh: str) -> str:
-    return " ".join(_MATH.split(codeblocks.prose(zh))[0::2])  # 公式和代码外的文字
+    return " ".join(_PROTECTED.split(codeblocks.prose(zh))[0::2])
 
 
 def _has(zh: str, want: str) -> bool:

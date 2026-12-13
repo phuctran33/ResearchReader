@@ -1,5 +1,7 @@
 """HTTP streaming for the reader chat, including attachment lifecycle."""
 import json
+import select
+import socket
 import threading
 from contextlib import nullcontext
 from pathlib import Path
@@ -9,6 +11,19 @@ from ..app import config
 from ..app.i18n import tr
 from ..app.log import log
 from ..engines import engines, usage
+
+
+def _watch_disconnect(connection, finished: threading.Event, cancel: threading.Event):
+    # A non-streaming provider may spend minutes before writing any bytes.
+    while not finished.wait(0.2):
+        try:
+            readable, _, _ = select.select([connection], [], [], 0)
+            if readable and not connection.recv(1, socket.MSG_PEEK):
+                cancel.set()
+                return
+        except OSError:
+            cancel.set()
+            return
 
 def handle(self, ws, body: dict):
     """流式回答：一行一个 JSON，{"t": 片段} … 最后 {"done": true, "id": …} 或 {"error": …}。"""
@@ -54,6 +69,10 @@ def handle(self, ws, body: dict):
     self.end_headers()
     self.close_connection = True
     cancel = threading.Event()
+    finished = threading.Event()
+    connection = getattr(self, "connection", None)
+    if isinstance(connection, socket.socket):
+        threading.Thread(target=_watch_disconnect, args=(connection, finished, cancel), daemon=True).start()
     sources = None
     missing = []
     pieces: list[str] = []
@@ -115,6 +134,7 @@ def handle(self, ws, body: dict):
         except OSError:
             pass
     finally:
+        finished.set()
         saved = chat_store.get(ws, tid) or {}
         retained = {name for message in saved.get("messages", [])
                     for name in message.get("images", [])}

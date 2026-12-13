@@ -142,6 +142,7 @@
       PR.chatSources.references(m) +
       (!live && !m.error && m.id ? '<div class="acts"><button data-c="copy" aria-live="polite">' + copyLabel() + "</button>" + (PR.canChat() ? '<button data-c="pin" title="' + PR.t("作为 AI 讨论放到这段旁边") + '">' + PR.icon("note", "sm") + PR.t("放到页边") + "</button>" : "") +
         (PR.canChat() ? '<button data-c="export-md">' + PR.icon("download", "sm") + PR.t("导出 Markdown") + '</button>' : '') +
+        (PR.canChat() ? '<button data-c="save-note">' + PR.t("保存到论文笔记") + '</button>' : '') +
         (m.usage && m.usage.calls ? '<span class="cm-usage" title="' + PR.t("输入 {input}（缓存命中 {cached}），输出 {output}", { input: PR.fmtTokens(m.usage.input), cached: PR.fmtTokens(m.usage.cached), output: PR.fmtTokens(m.usage.output) }) + '">' + PR.fmtTokens(m.usage.input + m.usage.output) + " token</span>" : "") + "</div>" : "") + "</div>";
   }
   function emptyHtml() {
@@ -353,6 +354,17 @@
     const card = b.closest(".cm.ai");
     const m = card && thread() && thread().messages.find((x) => x.id === card.dataset.id);
     if (c === "export-md" && m) return PR.exportChatMarkdown(st.cur, m.id, b);
+    if (c === "save-note" && m) {
+      const messages = thread().messages;
+      const question = messages.slice(0, messages.indexOf(m)).reverse().find(item => item.role === "user");
+      const anchor = question?.anchor || question?.refs?.[0]?.anchor;
+      const sourceLabel = PR.t("原文");
+      const link = anchor && PR.blockById[anchor] ? `\n\n[${sourceLabel}](#b-${anchor})` : "";
+      const current = PR.paperNoteEditor?.getBody() ?? S.reader.paper_note?.body ?? "";
+      const note = "## " + PR.t("AI 回答") + link + "\n\n" + m.content;
+      if (!current.includes(note)) PR.commit({op: "paper_note", body: [current.trimEnd(), note].filter(Boolean).join("\n\n")});
+      return PR.toast(PR.t("已保存到论文笔记"));
+    }
     if (c === "copy" && m) return copyAnswer(b, m.content);
     if (c === "pin" && m) {
       try {

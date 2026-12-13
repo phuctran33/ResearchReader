@@ -1,4 +1,11 @@
 {
+  "专注": "Focus",
+  "原术语": "Source term",
+  "添加术语": "Add term",
+  "请输入有效的原术语和译法": "Enter a source term and its translation.",
+  "术语已保存": "Glossary term saved",
+  "保存到论文笔记": "Save to paper notes",
+  "已保存到论文笔记": "Saved to paper notes",
   "使用 Codex 时，请求所需的论文内容会发送给 OpenAI。": "When you use Codex, the paper content needed for your request is sent to OpenAI.",
   "无法验证 Codex CLI 的安全选项，请安装当前官方版本": "Codex CLI security options could not be verified. Install the current official CLI.",
   "Codex CLI 已通过 ChatGPT 登录": "Codex CLI is signed in with ChatGPT.",

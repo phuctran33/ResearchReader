@@ -19,3 +19,9 @@
 - Dùng Codex mặc định, kiểm tra đăng nhập bằng lệnh CLI, tắt shell/MCP/hooks và bỏ retry nới quyền. Model, usage, timeout và hủy dùng adapter chung của dịch và chat.
 - Kiểm tra thật với CLI 0.177.4 và tài khoản ChatGPT cho câu mẫu, nhận “Hàm mất mát là hàm lồi.” Test Python tập trung đạt 41 bài, gồm subprocess giả lập, dữ liệu không đáng tin, timeout và cancellation.
 - Thêm kiểm soát origin/host, quyền renderer và gỡ đường cập nhật Electron từ upstream. Xem [SECURITY.md](SECURITY.md).
+
+## Phase 4 · Đọc, glossary và AI Assistant
+
+- Thêm chế độ tập trung và nhận diện ResearchReader với hai bảng màu. Giữ layout đối chiếu của reader.
+- Glossary cho thêm và chỉnh thuật ngữ theo tài liệu. Cập nhật bản dịch khi đối chiếu được thuật ngữ nguồn, giữ công thức, code và lựa chọn dịch thủ công trước đó.
+- Chat có thể dùng văn bản trích xuất cả khi chưa dịch PDF, lưu câu trả lời vào ghi chú và hủy yêu cầu đang chờ khi kết nối đóng.

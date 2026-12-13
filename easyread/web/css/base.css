@@ -2,17 +2,17 @@
 [hidden] { display: none !important; }  /* 元素设了 hidden 就一定藏起来，别被自己的 display 盖掉 */
 :root {
   color-scheme: light;
-  --bg: #f6f3ec;
-  --surface: #fbfaf6;
-  --surface-2: #efebe2;
-  --ink: #23211d;
-  --ink-2: #5a554c;
-  --ink-3: #8c8579;
-  --rule: #e2dcd0;
-  --rule-2: #d3cbbb;
-  --accent: #2d6173;
-  --accent-soft: rgba(45, 97, 115, .08);
-  --accent-soft-2: rgba(45, 97, 115, .14);
+  --bg: #f3f6f2;
+  --surface: #fcfdf9;
+  --surface-2: #e8eee9;
+  --ink: #1d2a26;
+  --ink-2: #465750;
+  --ink-3: #576a61;
+  --rule: #d7e0d9;
+  --rule-2: #c0cec4;
+  --accent: #286753;
+  --accent-soft: rgba(40, 103, 83, .08);
+  --accent-soft-2: rgba(40, 103, 83, .14);
   --mine: #9c5f1c;
   --mine-soft: rgba(156, 95, 28, .09);
   --danger: #b0472f;
@@ -42,7 +42,7 @@
   --bar-h: 50px;
 }
 /* 英文界面：西文字体排前面，否则中文字体会把弯引号、撇号画成全角 */
-html[lang="en"] {
+html:is([lang="en"], [lang="vi"]) {
   --ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
   --serif-zh: "Source Serif 4", "Source Serif Pro", Charter, "Iowan Old Style", Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, serif;
   --sans-zh: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
@@ -53,20 +53,20 @@ html[lang="ko"] { --ui: "Segoe UI", system-ui, -apple-system, "Apple SD Gothic N
 html[data-target="zh-Hant"] { --serif-zh: "Source Serif 4", "Source Serif Pro", Charter, "Iowan Old Style", Georgia, "Noto Serif TC", "Source Han Serif TC", "Songti TC", PMingLiU, serif; --sans-zh: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei UI", sans-serif; }
 html[data-target="ja"] { --serif-zh: "Noto Serif JP", "Source Han Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif; --sans-zh: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif; }
 html[data-target="ko"] { --serif-zh: "Noto Serif KR", "Source Han Serif KR", AppleMyungjo, Batang, serif; --sans-zh: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-html[data-target="en"], html[data-target="es"], html[data-target="fr"], html[data-target="de"], html[data-target="it"] { --serif-zh: "Source Serif 4", "Source Serif Pro", Charter, "Iowan Old Style", Georgia, serif; --sans-zh: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+html[data-target="en"], html[data-target="es"], html[data-target="fr"], html[data-target="de"], html[data-target="it"], html[data-target="vi"] { --serif-zh: "Source Serif 4", "Source Serif Pro", Charter, "Iowan Old Style", Georgia, serif; --sans-zh: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #1a1917;
-  --surface: #22211e;
-  --surface-2: #2a2825;
-  --ink: #ddd7cb;
-  --ink-2: #b2aa9c;
-  --ink-3: #7d766b;
-  --rule: #33312d;
-  --rule-2: #45423c;
-  --accent: #86b8c9;
-  --accent-soft: rgba(134, 184, 201, .09);
-  --accent-soft-2: rgba(134, 184, 201, .16);
+  --bg: #18211e;
+  --surface: #202c27;
+  --surface-2: #2a3932;
+  --ink: #e2ece2;
+  --ink-2: #b9cabf;
+  --ink-3: #94aa9c;
+  --rule: #384940;
+  --rule-2: #4c6256;
+  --accent: #9fd5b6;
+  --accent-soft: rgba(159, 213, 182, .09);
+  --accent-soft-2: rgba(159, 213, 182, .16);
   --mine: #d8a35c;
   --mine-soft: rgba(216, 163, 92, .10);
   --danger: #e08a72;
@@ -104,6 +104,10 @@ svg.i.sm { width: 15px; height: 15px; }
 .topbar .grow { flex: 1; min-width: 0; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font: 650 17px/1 var(--ui); letter-spacing: -.01em; text-decoration: none; color: var(--ink); white-space: nowrap; }
 .brand .mark { width: 26px; height: 26px; flex: none; display: block; }
+.researchreader-mark { display: inline-block; position: relative; width: 24px; height: 24px; flex: none; border-radius: 27%; background: #24634f; }
+.researchreader-mark::before, .researchreader-mark::after { content: ""; position: absolute; border-radius: 12%; width: 35%; height: 52%; transform: skewY(-14deg); }
+.researchreader-mark::before { inset: 25% auto auto 27%; background: #9fd5b6; }
+.researchreader-mark::after { inset: 19% auto auto 43%; background: #fcfdf9; border-bottom: 4px solid #dfad72; }
 .brand b { font-weight: 700; color: var(--accent); }
 .brand-back { gap: 3px; padding: 0 8px 0 4px; color: var(--ink-3); }
 .brand-back .mark { width: 24px; height: 24px; }

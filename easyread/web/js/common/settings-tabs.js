@@ -30,10 +30,13 @@
       '</select>' + swatch + '</span></label>';
     const accent = [["green", PR.t("绿色")], ["blue", PR.t("蓝色")], ["violet", PR.t("紫色")],
       ["amber", PR.t("琥珀色")], ["slate", PR.t("蓝灰色")]];
+    const appBackgrounds = [["forest", PR.t("森林绿")], ["graphite", PR.t("石墨灰")],
+      ["blue-gray", PR.t("蓝灰色")], ["sand", PR.t("沙色")]];
     const backgrounds = [["default", PR.t("默认")], ["warm", PR.t("暖色")], ["neutral", PR.t("中性色")]];
     const density = [["standard", PR.t("默认")], ["compact", PR.t("紧凑")], ["comfortable", PR.t("宽松")]];
     return '<div class="appearance-settings grid2"><label class="field"><span>' + PR.t("界面主题") + '</span><select class="input" id="themeSel">' +
       PR.opt([["auto", PR.t("跟随系统")], ["light", PR.t("浅色")], ["dark", PR.t("深色")]], s.theme) + "</select></label>" +
+      select("appBackground", PR.t("应用背景"), appBackgrounds, '<span class="appearance-swatch app-swatch" aria-hidden="true"></span>') +
       select("accent", PR.t("强调色"), accent, '<span class="appearance-swatch accent-swatch" aria-hidden="true"></span>') +
       select("readingBackground", PR.t("阅读背景"), backgrounds, '<span class="appearance-swatch paper-swatch" aria-hidden="true"></span>') +
       (location.protocol === "file:" ? "" : select("libraryDensity", PR.t("文献列表密度"), density)) + "</div>";

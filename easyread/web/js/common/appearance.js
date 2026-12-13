@@ -5,6 +5,7 @@ window.PR = window.PR || {};
   const key = "easyread-appearance";
   const choices = {
     accent: ["green", "blue", "violet", "amber", "slate"],
+    appBackground: ["forest", "graphite", "blue-gray", "sand"],
     readingBackground: ["default", "warm", "neutral"],
     libraryDensity: ["standard", "compact", "comfortable"],
   };

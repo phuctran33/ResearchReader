@@ -1,6 +1,6 @@
 [project]
 name = "researchreader"
-version = "1.1.0"
+version = "1.1.1"
 description = "Read, annotate and translate scientific papers into Vietnamese"
 readme = "README.md"
 license = "MIT"

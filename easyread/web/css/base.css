@@ -87,6 +87,68 @@ html[data-target="vi"] { --serif-zh: Cambria, "Times New Roman", serif; --sans-z
   --shadow-lg: 0 2px 6px rgba(0, 0, 0, .3), 0 24px 60px rgba(0, 0, 0, .55);
 }
 
+/* App backgrounds share a palette across the library, reader and tab bar. */
+:root[data-app-background="graphite"] {
+  --bg: #f2f3f4;
+  --surface: #fcfcfd;
+  --surface-2: #e8eaed;
+  --ink: #1f2125;
+  --ink-2: #43474e;
+  --ink-3: #565d66;
+  --rule: #d8dbdf;
+  --rule-2: #c0c5cd;
+}
+:root[data-theme="dark"][data-app-background="graphite"] {
+  --bg: #1b1c1f;
+  --surface: #242629;
+  --surface-2: #303237;
+  --ink: #f0f0f2;
+  --ink-2: #cbcdd2;
+  --ink-3: #9da2ac;
+  --rule: #3a3d43;
+  --rule-2: #525761;
+}
+:root[data-app-background="blue-gray"] {
+  --bg: #ecf1f7;
+  --surface: #f8fbff;
+  --surface-2: #e0e8f2;
+  --ink: #202e42;
+  --ink-2: #40516a;
+  --ink-3: #536379;
+  --rule: #d0dbe8;
+  --rule-2: #b7c6da;
+}
+:root[data-theme="dark"][data-app-background="blue-gray"] {
+  --bg: #17202c;
+  --surface: #202b3a;
+  --surface-2: #2b394c;
+  --ink: #e8eef7;
+  --ink-2: #bdcbe0;
+  --ink-3: #9baec8;
+  --rule: #39495e;
+  --rule-2: #50627b;
+}
+:root[data-app-background="sand"] {
+  --bg: #f5efe7;
+  --surface: #fdf9f2;
+  --surface-2: #ece3d6;
+  --ink: #31271f;
+  --ink-2: #55483c;
+  --ink-3: #695947;
+  --rule: #e0d5c6;
+  --rule-2: #cdbda8;
+}
+:root[data-theme="dark"][data-app-background="sand"] {
+  --bg: #251f1b;
+  --surface: #302823;
+  --surface-2: #3d332c;
+  --ink: #f3e9dd;
+  --ink-2: #d4c3b1;
+  --ink-3: #b6a18d;
+  --rule: #4b3f35;
+  --rule-2: #67574a;
+}
+
 :root[data-accent="blue"] { --accent: #245a9e; }
 :root[data-accent="violet"] { --accent: #69469a; }
 :root[data-accent="amber"] { --accent: #875017; }

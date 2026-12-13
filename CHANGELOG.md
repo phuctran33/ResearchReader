@@ -1,5 +1,10 @@
 # ResearchReader
 
+## 1.1.1 · 13/12/2026 · Windows x64
+
+- Thêm **Nền ứng dụng** với bốn lựa chọn trong **Cài đặt → Đọc**. Nền áp dụng cho thư viện và thanh tab, tương thích với cả chế độ sáng và tối.
+- Dùng một link tải trong README cho bộ cài Windows mới nhất. Dùng cùng tệp để cài mới hoặc cập nhật.
+
 ## 1.1.0 · 13/12/2026 · Windows x64
 
 - Kiểm tra cặp văn bản Anh–Việt trước khi ghi, giữ ưu tiên thuật ngữ, sửa highlight công thức và ưu tiên trang PDF được hỏi.

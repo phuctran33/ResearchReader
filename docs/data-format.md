@@ -156,7 +156,7 @@ PDF 的 `paper.json` 在同一次写入中保存正文、`translation.done_pages
 | `config.json` | 设置：翻译引擎、各家 API Key（`openai.keys`，按服务商分开存）、问 AI 的模型名单和默认模型（`chat.models`、`chat.default`） |
 | `prefs.json` | 界面偏好：阅读页字号、版心、主题、划线笔（`reader`），功能开关和快捷键总开关（`ui`），改过的键位（`keys`） |
 
-Tùy chọn `ui.appearance` trong `prefs.json` lưu màu nhấn (`accent`), nền vùng đọc (`readingBackground`) và mật độ danh sách thư viện (`libraryDensity`). Trình duyệt dùng bản đệm cục bộ để nạp tùy chọn trước khi hiển thị. Nếu thiếu trường hoặc giá trị không hợp lệ, ứng dụng dùng xanh lá, nền mặc định và mật độ tiêu chuẩn.
+Tùy chọn `ui.appearance` trong `prefs.json` lưu màu nhấn (`accent`), nền ứng dụng (`appBackground`), nền vùng đọc (`readingBackground`) và mật độ danh sách thư viện (`libraryDensity`). Trình duyệt nạp các tùy chọn từ bản đệm cục bộ trước khi hiển thị. Tùy chọn nền ứng dụng nhận `forest`, `graphite`, `blue-gray` hoặc `sand`. Nếu thiếu trường hoặc giá trị không hợp lệ, nền ứng dụng mặc định là `forest`. Nền vùng đọc mặc định kế thừa nền ứng dụng.
 | `easyread.log` | 服务日志，设置底部“查看运行日志”能看到 |
 
 ## 图：裁图和图内文字

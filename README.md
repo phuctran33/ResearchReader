@@ -8,7 +8,7 @@ V1.1 ưu tiên ngữ cảnh của trang được hỏi. Ví dụ, nhập “Tran
 
 ## Cài đặt trên Windows x64
 
-1. [Tải bộ cài ResearchReader 1.1.0 (.exe)](https://github.com/phuctran33/ResearchReader/releases/download/researchreader-v1.1.0/ResearchReader-Setup-1.1.0.exe).
+1. [Tải bộ cài ResearchReader mới nhất (.exe)](https://github.com/phuctran33/ResearchReader/releases/latest/download/ResearchReader-Setup.exe).
 2. Mở tệp vừa tải, làm theo hướng dẫn trong bộ cài rồi mở **ResearchReader** từ menu Start.
 
 Nếu đã cài ResearchReader, đóng app rồi chạy cùng tệp trên để cập nhật. Chọn thư mục cài hiện tại nếu bộ cài hỏi. Bộ cài chưa ký số.
@@ -35,7 +35,7 @@ ResearchReader kiểm tra các tùy chọn bảo mật trên bản CLI tại má
 
 Đổi giao diện English hoặc Tiếng Việt bằng nút ngôn ngữ trên thư viện. Bảng tiếng Việt bao phủ các luồng chính. Các chuỗi chưa dịch dùng tiếng Anh.
 
-Trong **Cài đặt → Đọc**, chọn chế độ Sáng/Tối, một trong năm màu nhấn, nền vùng đọc hoặc mật độ danh sách thư viện. Xem trước màu ngay trong cài đặt rồi bấm **Lưu** để áp dụng cho các tab đang mở và lần mở app tiếp theo. Từ trình đọc, vào **Aa → Cài đặt khác…** để mở cùng phần này.
+Trong **Cài đặt → Đọc**, chọn chế độ Sáng/Tối, nền ứng dụng, màu nhấn, nền vùng đọc và mật độ danh sách thư viện. Chọn **Xám than** ở mục **Nền ứng dụng** để dùng nền xám trung tính cho thư viện và các thanh công cụ. Tùy chọn **Nền vùng đọc** có thể ghi đè màu nền cho nội dung bài báo. Xem trước rồi bấm **Lưu** để giữ lựa chọn. Từ trình đọc, vào **Aa → Cài đặt khác…** để mở cùng phần này.
 
 ## Chạy và build từ mã nguồn
 

@@ -46,20 +46,6 @@ def _claude_base() -> str:
     return base or "https://api.anthropic.com"
 
 
-def _codex_base() -> str:
-    try:
-        text = (Path.home() / ".codex" / "config.toml").read_text(encoding="utf-8")
-    except OSError:
-        text = ""
-    m = re.search(r'^\s*model_provider\s*=\s*"([^"]+)"', text, re.M)
-    if m and m.group(1) != "openai":
-        sec = re.search(r"^\[model_providers\.%s\]([\s\S]*?)(?=^\[|\Z)" % re.escape(m.group(1)), text, re.M)
-        b = sec and re.search(r'^\s*base_url\s*=\s*"([^"]+)"', sec.group(1), re.M)
-        if b:
-            return b.group(1)
-    return "https://chatgpt.com"
-
-
 def target(cfg: dict) -> dict | None:
     """{name, url, vpn}：vpn 表示国内要开梯子才连得上。"""
     e = cfg.get("engine")
@@ -68,9 +54,7 @@ def target(cfg: dict) -> dict | None:
         official = "anthropic.com" in url
         return {"name": "Claude" if official else tr("Claude Code 配置的中转地址"), "url": url, "vpn": official}
     if e == "codex":
-        url = _codex_base()
-        official = "chatgpt.com" in url or "openai.com" in url
-        return {"name": tr("OpenAI（Codex）") if official else tr("Codex 配置的中转地址"), "url": url, "vpn": official}
+        return {"name": tr("OpenAI（Codex）"), "url": "https://chatgpt.com", "vpn": False}
     if e == "openai":
         o = cfg.get("openai") or {}
         url = (o.get("base_url") or "").strip().rstrip("/")

@@ -35,7 +35,7 @@ def codex(options=None, fresh=False) -> dict:
     out: list[dict] = []
     try:
         home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
-        ms = [m for m in codex_catalog.models(home, options, fresh)
+        ms = [m for m in codex_catalog.models(home)
               if isinstance(m, dict) and m.get("visibility") == "list" and m.get("slug")]
         ms.sort(key=lambda m: m.get("priority", 99))
         out = [{"id": m["slug"], "name": m.get("display_name") or m["slug"], "desc": m.get("description") or "",
@@ -43,12 +43,12 @@ def codex(options=None, fresh=False) -> dict:
                 "default_reasoning": m.get("default_reasoning_level") or ""} for m in ms]
     except (OSError, ValueError, AttributeError):
         pass
-    default = chat_models.codex_default_model()
+    default = (options or {}).get("model") or ""
     if default and not any(m["id"] == default for m in out):
         out.insert(0, {"id": default, "name": default, "desc": "", "reasoning_levels": [], "default_reasoning": ""})
     return {"default": default, "models": out,
-            "configured_reasoning": chat_models.codex_config_value("model_reasoning_effort"),
-            "configured_tier": chat_models.codex_config_value("service_tier")}
+            "configured_reasoning": (options or {}).get("reasoning_effort", ""),
+            "configured_tier": (options or {}).get("service_tier", "")}
 
 
 def claude_default() -> str:

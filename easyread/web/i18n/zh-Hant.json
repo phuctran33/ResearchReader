@@ -1,4 +1,13 @@
 {
+  "使用 Codex 时，请求所需的论文内容会发送给 OpenAI。": "使用 Codex 時，請求所需的論文內容會傳送給 OpenAI。",
+  "无法验证 Codex CLI 的安全选项，请安装当前官方版本": "無法驗證 Codex CLI 的安全選項，請安裝目前的官方版本",
+  "Codex CLI 已通过 ChatGPT 登录": "Codex CLI 已透過 ChatGPT 登入",
+  "请先运行 codex login 并使用 ChatGPT 登录": "請先執行 codex login 並透過 ChatGPT 登入",
+  "Codex 模型 ID 无效": "Codex 模型 ID 無效",
+  "无法启动 Codex CLI 或读取选定的附件": "無法啟動 Codex CLI 或讀取選定的附件",
+  "Codex 用量已达上限，请稍后重试": "Codex 用量已達上限，請稍後重試",
+  "Codex 没有完成请求，请检查网络、登录和模型设置": "Codex 沒有完成請求，請檢查網路、登入和模型設定",
+  "ResearchReader 已关闭 Codex 译图功能": "ResearchReader 已關閉 Codex 譯圖功能",
   "越南语": "越南語",
   "粘贴链接、arXiv 编号、DOI 或论文标题": "貼上連結、arXiv 編號、DOI 或論文標題",
   "单句补译未返回译文": "單句補譯未回傳譯文",

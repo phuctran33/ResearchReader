@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, crashReporter, dialog, Menu, shell, ipcMain, session } = require("electron");
+const { app, BrowserWindow, WebContentsView, dialog, Menu, shell, ipcMain, session } = require("electron");
 const { execFileSync, spawn } = require("child_process");
 const fs = require("fs");
 const os = require("os");
@@ -7,7 +7,6 @@ const windowState = require("./window-state.cjs");
 const { URL } = require("url");
 const http = require("http");
 const startup = require("./startup-feedback.cjs");
-const { registerUpdates } = require("./desktop-updates.cjs");
 const { registerExports } = require("./desktop-exports.cjs");
 const deepLink = require("./deep-link.cjs");
 const desktopTabs = require("./desktop-tabs.cjs");
@@ -266,15 +265,29 @@ async function createWindow() {
       zoomFactor: state.zoomFactor,
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
+      webviewTag: false,
       preload: path.join(__dirname, "preload.cjs"),
     },
   });
   mainWindow.webContents.setWindowOpenHandler(({ url: target }) => {
-    if (/^https?:/i.test(target)) shell.openExternal(target);
+    const linked = URL.parse(target);
+    if (linked && ["https:", "http:"].includes(linked.protocol) && !linked.username && !linked.password) {
+      shell.openExternal(linked.href).catch(() => {});
+    }
     return { action: "deny" };
   });
   desktopTabs.bindShortcuts(mainWindow);
   const window = mainWindow, wc = window.webContents;
+  wc.on("will-frame-navigate", details => {
+    if (details.url !== "about:blank" && URL.parse(details.url)?.origin !== backendUrl) details.preventDefault();
+  });
+  wc.on("will-attach-webview", event => event.preventDefault());
+  const clipboard = (permission, origin) => permission === "clipboard-sanitized-write" && origin === backendUrl;
+  wc.session.setPermissionCheckHandler((_contents, permission, origin) => clipboard(permission, origin));
+  wc.session.setPermissionRequestHandler((_contents, permission, done, details) => {
+    done(clipboard(permission, URL.parse(details.requestingUrl || "")?.origin));
+  });
   let lastCrash = 0, readerUrl;
   function rememberShell(raw) {
     const url = new URL(raw);
@@ -363,7 +376,6 @@ async function createWindow() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  if (process.platform === "win32") crashReporter.start({ uploadToServer: false });
   Menu.setApplicationMenu(process.platform === "darwin"
     ? Menu.buildFromTemplate([{ role: "appMenu" }, { role: "editMenu" }, { role: "windowMenu" }])
     : null);
@@ -376,16 +388,6 @@ if (!app.requestSingleInstanceLock()) {
     interactiveReader.register({ app, ipcMain, WebContentsView, session, trustedWindow, backendJson, getWindow: () => mainWindow });
     registerExports({ app, ipcMain, dialog, getWindow: () => mainWindow, trustedWindow });
     deepLink.register(app, process);
-    registerUpdates({
-      app, ipcMain, updater: require("electron-updater").autoUpdater, trustedWindow,
-      getWindow: () => mainWindow,
-      prepareInstall: async () => { await savePageState(); await stopBackendGracefully(); },
-      recover: async () => {
-        if (backend) return;  // 后端没停（正在翻译、拒绝关闭）：页面别刷新，弹窗留着显示原因
-        const url = await startBackend();
-        if (mainWindow) await mainWindow.loadURL(desktopTabs.shellUrl(url));
-      },
-    });
     return createWindow();
   });
   app.on("before-quit", event => {

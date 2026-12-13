@@ -91,10 +91,9 @@ class OtherPathsLeanTest(unittest.TestCase):
         self.assertTrue(seen[-1]["codex"]["_chat"])
         self.assertNotIn("_chat", cfg["codex"])
         self.assertNotIn("lean", cfg["codex"])
-        self.assertIn("read-only commands", sent_prompts[-1])
-        self.assertIn("`paper.json`", sent_prompts[-1])
-        self.assertIn("`extract/page-*.txt`", sent_prompts[-1])
-        self.assertNotIn("Do not modify files or run commands.", sent_prompts[-1])
+        self.assertIn("Use the excerpts supplied by ResearchReader", sent_prompts[-1])
+        self.assertIn("Cite the original PDF page", sent_prompts[-1])
+        self.assertNotIn("read-only commands", sent_prompts[-1])
 
         ws = mock.MagicMock()
         ws.load.return_value = {"notes": {"n1": {"anchor": "p1", "body": "?"}}}

@@ -13,3 +13,9 @@
 - Thêm `vi` cho bản dịch, dùng mặc định cho cấu hình mới. Thêm giao diện tiếng Việt ở các luồng chính và dùng tiếng Anh cho các chuỗi chưa dịch. Giữ ngôn ngữ đã lưu của tài liệu cũ.
 - Bổ sung hướng dẫn giữ số liệu, trích dẫn, công thức và cấu trúc mã. Dịch văn bản đã chọn dùng ngôn ngữ của tài liệu và tách phần hỗ trợ từ vựng.
 - Test tập trung đạt 52 bài Python và 13 bài JavaScript, gồm ghi và đọc lại bản dịch tiếng Việt với công thức và trích dẫn qua provider giả lập.
+
+## Phase 3 · Codex CLI và bảo mật
+
+- Dùng Codex mặc định, kiểm tra đăng nhập bằng lệnh CLI, tắt shell/MCP/hooks và bỏ retry nới quyền. Model, usage, timeout và hủy dùng adapter chung của dịch và chat.
+- Kiểm tra thật với CLI 0.177.4 và tài khoản ChatGPT cho câu mẫu, nhận “Hàm mất mát là hàm lồi.” Test Python tập trung đạt 41 bài, gồm subprocess giả lập, dữ liệu không đáng tin, timeout và cancellation.
+- Thêm kiểm soát origin/host, quyền renderer và gỡ đường cập nhật Electron từ upstream. Xem [SECURITY.md](SECURITY.md).

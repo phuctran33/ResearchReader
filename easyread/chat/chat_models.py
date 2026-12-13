@@ -51,24 +51,7 @@ def remember(alias: str, actual: str) -> None:
 def actual_of(alias: str) -> str:
     from ..library.store import read_json
     return (read_json(_seen_path(), {}) or {}).get(alias, "")
-DEFAULT_CHAT = {"models": DEFAULT_MODELS, "default": "opus"}
-
-
-def codex_default_model() -> str:
-    """Codex CLI 没指定模型时用它自己配置里的（~/.codex/config.toml 的 model）。"""
-    return codex_config_value("model")
-
-
-def codex_config_value(key: str) -> str:
-    """Read a top-level string for display, without exposing the full CLI config."""
-    import os
-    try:
-        home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
-        text = (home / "config.toml").read_text(encoding="utf-8-sig")
-    except OSError:
-        return ""
-    m = re.search(r'''(?m)^\s*''' + re.escape(key) + r'''\s*=\s*["']([^"']+)["']''', re.split(r"(?m)^\s*\[", text, maxsplit=1)[0])
-    return m.group(1) if m else ""
+DEFAULT_CHAT = {"models": DEFAULT_MODELS, "default": "gpt"}
 
 
 def models(cfg: dict) -> list[dict]:
@@ -139,7 +122,7 @@ def label(m: dict) -> str:
         return pretty(actual_of(m["model"]))
     if m.get("engine") == "codex" and (not m.get("name") or m.get("name") in ("GPT", m.get("model"))):
         from ..app import cli_models  # 用 Codex 里 /model 显示的名字，比如 GPT-6-Astra
-        slug = m.get("model") or codex_default_model()
+        slug = m["model"]
         return next((x["name"] for x in cli_models.codex()["models"] if x["id"] == slug), slug or "GPT")
     return m.get("name") or m.get("model") or tr("模型")
 
@@ -165,7 +148,7 @@ def listing(cfg: dict) -> dict:
             hint = "" if ready else tr("还没填 {source} 的 Key（设置 → 模型 → 点这张卡片 → 修改）", source=source)
         out.append({**m, "label": label(m), "source": source, "ready": ready, "hint": hint,
                     "detail": (actual_of(m.get("model", "")) or m.get("model") or _claude_default()) if e == "claude"
-                    else m.get("model") or (tr("{model}（跟随 Codex 默认）", model=codex_default_model()) if e == "codex" and codex_default_model() else "")})
+                    else m.get("model") or ""})
     default = (cfg.get("chat") or {}).get("default") or (out[0]["id"] if out else "")
     return {"models": out, "default": default, "answer_prompts": cfg.get("answer_prompts", {}),
             "translate": translation_id(cfg), "presets": [{"id": p["id"], "name": p["name"], "models": p.get("models", []), "api": p.get("api", "chat")} for p in PRESETS]}

@@ -9,10 +9,11 @@ _RESEARCH_PROMPT = (
     "to have searched."
 )
 RESEARCH_PROMPT = _RESEARCH_PROMPT + " Do not modify files or run commands."
-CODEX_RESEARCH_PROMPT = _RESEARCH_PROMPT + (
-    " When needed to verify the original text, you may use read-only commands such as rg or jq "
-    "to inspect `paper.json` and `extract/page-*.txt` in the current paper directory. "
-    "Do not modify files or run commands for other purposes."
+CODEX_RESEARCH_PROMPT = (
+    "\n\nUse the excerpts supplied by ResearchReader. Cite the original PDF page or paragraph ID when available. "
+    "Mark any useful background knowledge in a separately titled section and distinguish it from author claims. "
+    "Say when the excerpts do not establish an answer. Preserve exact quantities and equations. "
+    "Never invent references, figures, results or source locations."
 )
 
 

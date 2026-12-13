@@ -21,6 +21,7 @@ async function desktop(platform = "darwin", lock = true, ready = true, argv = []
   class Window extends EventEmitter {
     constructor() {
       super(); this.webContents = new EventEmitter(); this.webContents.setWindowOpenHandler = () => {}; this.webContents.mainFrame = { url: "http://127.0.0.1:9876/" }; this.webContents.isDestroyed = () => false;
+      this.webContents.session = { setPermissionCheckHandler() {}, setPermissionRequestHandler() {} };
       // 页面收到消息就写完回一声（见 preload.cjs）
       this.webContents.send = channel => { requests.push("asked:" + channel); queueMicrotask(() => ipcMain.emit("easyread:page-saved", { sender: this.webContents, senderFrame: this.webContents.mainFrame })); };
       this.webContents.executeJavaScript = async source => { scripts.push(source); return true; };

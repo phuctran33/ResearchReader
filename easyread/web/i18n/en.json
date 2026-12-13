@@ -1,4 +1,13 @@
 {
+  "使用 Codex 时，请求所需的论文内容会发送给 OpenAI。": "When you use Codex, the paper content needed for your request is sent to OpenAI.",
+  "无法验证 Codex CLI 的安全选项，请安装当前官方版本": "Codex CLI security options could not be verified. Install the current official CLI.",
+  "Codex CLI 已通过 ChatGPT 登录": "Codex CLI is signed in with ChatGPT.",
+  "请先运行 codex login 并使用 ChatGPT 登录": "Run codex login and sign in with ChatGPT.",
+  "Codex 模型 ID 无效": "Invalid Codex model ID.",
+  "无法启动 Codex CLI 或读取选定的附件": "Could not start Codex CLI or read the selected attachments.",
+  "Codex 用量已达上限，请稍后重试": "Codex reached its usage limit. Try again later.",
+  "Codex 没有完成请求，请检查网络、登录和模型设置": "Codex did not complete the request. Check your connection, sign-in and model settings.",
+  "ResearchReader 已关闭 Codex 译图功能": "ResearchReader disables Codex image generation.",
   "越南语": "Vietnamese",
   "粘贴链接、arXiv 编号、DOI 或论文标题": "Paste a link, arXiv ID, DOI, or paper title",
   "单句补译未返回译文": "No sentence translation was returned",

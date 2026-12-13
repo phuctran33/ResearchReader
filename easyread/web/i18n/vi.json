@@ -1,4 +1,13 @@
 {
+  "使用 Codex 时，请求所需的论文内容会发送给 OpenAI。": "Khi dùng Codex, nội dung bài báo cần cho yêu cầu sẽ được gửi tới OpenAI.",
+  "无法验证 Codex CLI 的安全选项，请安装当前官方版本": "Không xác minh được tùy chọn bảo mật của Codex CLI. Hãy cài bản CLI chính thức hiện tại.",
+  "Codex CLI 已通过 ChatGPT 登录": "Codex CLI đã đăng nhập bằng ChatGPT.",
+  "请先运行 codex login 并使用 ChatGPT 登录": "Chạy codex login và đăng nhập bằng ChatGPT.",
+  "Codex 模型 ID 无效": "ID mô hình Codex không hợp lệ.",
+  "无法启动 Codex CLI 或读取选定的附件": "Không khởi chạy được Codex CLI hoặc không đọc được tệp đính kèm.",
+  "Codex 用量已达上限，请稍后重试": "Codex đã hết hạn mức. Hãy thử lại sau.",
+  "Codex 没有完成请求，请检查网络、登录和模型设置": "Codex chưa hoàn thành yêu cầu. Kiểm tra kết nối, đăng nhập và mô hình.",
+  "ResearchReader 已关闭 Codex 译图功能": "ResearchReader đã tắt tính năng tạo ảnh của Codex.",
   "越南语": "Tiếng Việt",
   "文献库": "Thư viện",
   "打开文献库": "Mở thư viện",

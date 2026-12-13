@@ -46,7 +46,7 @@
   PR.editTranslationPrompt = function () {
     const cfg = PR.settingsState.cfg;
     return PR.translationDialog({editor:true, title:PR.t("翻译提示词"), ok:PR.t("保存"),
-      body:PR.t("论文译成：{lang}", {lang:PR.targetName(cfg.target || PR.target)}) + '\n' + PR.t("默认提示词跟随界面语言；自行编辑的内容保留原文。格式、公式和逐句对齐由程序保留"),
+      body:PR.t("论文译成：{lang}", {lang:PR.targetName(cfg.target || PR.target)}) + '\n' + PR.t("使用 Codex 时，请求所需的论文内容会发送给 OpenAI。"),
       value:cfg.translation_prompt_effective, defaultValue:cfg.translation_prompt_default,
       save:async value => {
         await PR.saveModelSettings();

@@ -26,15 +26,15 @@ SERVER_INFO = HOME / ".server.json"
 DEFAULTS = {
     "library_dir": str(HOME / "library"),
     "port": 8765,
-    "engine": "claude",          # claude | codex | codebuddy | grok | agy | cursor（本机 CLI 无头）| openai（任意 OpenAI 兼容接口）| none
-    "auto_translate": True,      # 导入后自动开始翻译
+    "engine": "codex",
+    "auto_translate": False,
     "target": os.environ.get("EASYREAD_TARGET") or "vi",
     "translation_instructions": "",
     "translation_prompt": None,
     "translate_figure_text": True,
     "figure_images": {"enabled": False, "provider": "codex", "base_url": "", "api_key": "", "model": "", "timeout": 600},
     "opencode": {"command": "", "model": "", "extra_args": [], "timeout": 1200},
-    "check_updates": True,       # 打开文献库时问 GitHub 有没有新版本（一天一次），见 updates.py
+    "check_updates": False,
     "batch_pages": 2,            # 每次交给模型的页数
     "paper_concurrency": 1,      # 默认逐篇处理；手动设1-4，重启生效，会与每篇的分段并发相乘
     "page_cap": 60,              # 全文超过多少页先确认；0 表示不限
